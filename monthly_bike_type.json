@@ -1,0 +1,14 @@
+[
+  {"month": 1, "days": 31, "electric_trips": 53081, "classic_trips": 20620, "total_trips": 73701},
+  {"month": 2, "days": 28, "electric_trips": 64973, "classic_trips": 29195, "total_trips": 94168},
+  {"month": 3, "days": 31, "electric_trips": 96152, "classic_trips": 60205, "total_trips": 156357},
+  {"month": 4, "days": 30, "electric_trips": 92647, "classic_trips": 67188, "total_trips": 159835},
+  {"month": 5, "days": 31, "electric_trips": 95955, "classic_trips": 66777, "total_trips": 162732},
+  {"month": 6, "days": 30, "electric_trips": 96580, "classic_trips": 68875, "total_trips": 165455},
+  {"month": 7, "days": 31, "electric_trips": 101840, "classic_trips": 66721, "total_trips": 168561},
+  {"month": 8, "days": 31, "electric_trips": 97255, "classic_trips": 60835, "total_trips": 158090},
+  {"month": 9, "days": 30, "electric_trips": 102418, "classic_trips": 56044, "total_trips": 158462},
+  {"month": 10, "days": 31, "electric_trips": 105807, "classic_trips": 53839, "total_trips": 159646},
+  {"month": 11, "days": 30, "electric_trips": 77726, "classic_trips": 36556, "total_trips": 114282},
+  {"month": 12, "days": 31, "electric_trips": 56058, "classic_trips": 20392, "total_trips": 76450}
+]
