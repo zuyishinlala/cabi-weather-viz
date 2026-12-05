@@ -1,0 +1,107 @@
+/* Monthly e-bike vs classic bar chart — NEW file, loaded by monthly.js.
+   Every rule is scoped to .mb-* classes, so nothing else on the page changes. */
+.mb-card {
+  --mb-classic: #b2c9ce;
+  --mb-electric: #126575;
+  --mb-line: #ab5025;
+  --mb-busy-bg: color-mix(in srgb, #126575 6%, transparent);
+  --mb-hover-bg: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  padding: 20px 20px 16px;
+}
+@media (prefers-color-scheme: dark) {
+  .mb-card {
+    --mb-classic: #8aa9af;
+    --mb-electric: #3fa7bb;
+    --mb-line: #e0814f;
+    --mb-busy-bg: color-mix(in srgb, #3fa7bb 9%, transparent);
+  }
+}
+
+/* header */
+.mb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.mb-eyebrow { margin: 0 0 2px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mb-electric); }
+.mb-title { font-size: 1.1rem; margin: 0; }
+.mb-sub { color: var(--text-secondary); margin: 4px 0 0; font-size: 0.85rem; }
+
+/* view toggle (segmented pill) */
+.mb-toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+.mb-toggle button { border: 0; border-radius: 999px; padding: 6px 14px; font-size: 0.82rem; font-weight: 500; background: transparent; color: var(--text-secondary); transition: background 150ms, color 150ms; }
+.mb-toggle button:hover { color: var(--text-primary); }
+.mb-toggle button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+
+/* KPI row */
+.mb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 12px; }
+.mb-kpi { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; border-left: 3px solid var(--mb-electric); }
+.mb-kpi .label { color: var(--text-secondary); font-size: 0.75rem; }
+.mb-kpi .value { font-size: 1.25rem; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.mb-kpi-sub { color: var(--text-secondary); font-size: 0.75rem; }
+
+/* legend */
+.mb-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 0.82rem; color: var(--text-secondary); }
+.mb-key { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: var(--text-primary); background: transparent;
+  border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: pointer; transition: opacity 150ms, border-color 150ms; }
+.mb-key:hover { border-color: var(--axis); }
+.mb-key[aria-pressed="false"] { opacity: 0.45; }
+.mb-key[aria-pressed="false"] .mb-swatch { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--axis); }
+.mb-key-static { display: inline-flex; align-items: center; gap: 6px; }
+.mb-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--mb-classic); vertical-align: -1px; }
+.mb-swatch.mb-electric { background: var(--mb-electric); }
+.mb-busy-swatch { width: 14px; height: 12px; background: var(--mb-busy-bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-electric) 35%, transparent); }
+.mb-chips { display: inline-flex; margin-left: auto; }
+.mb-chips .chip { font-size: 0.8rem; }
+
+/* chart */
+.mb-chart { width: 100%; height: 460px; margin-top: 4px; }
+.mb-chart svg { display: block; overflow: visible; }
+.mb-grid line { stroke: var(--grid); stroke-dasharray: 2 4; }
+.mb-grid path { display: none; }
+.mb-axis text { font-size: 12px; }
+.mb-baseline { stroke: var(--axis); }
+.mb-busy-band { fill: var(--mb-busy-bg); }
+.mb-hover-col { fill: var(--mb-hover-bg); pointer-events: none; transition: opacity 120ms; }
+
+.mb-classic { fill: var(--mb-classic); }
+.mb-electric { fill: var(--mb-electric); }
+.mb-seam { stroke: var(--surface-1); stroke-width: 1.5; }
+.mb-bar { transition: opacity 160ms; }
+.mb-dim { opacity: 0.28; }
+.mb-sel-ring { fill: none; stroke: var(--focus); stroke-width: 2; opacity: 0; transition: opacity 150ms; pointer-events: none; }
+.mb-selected .mb-sel-ring { opacity: 1; }
+.mb-hit { fill: transparent; cursor: pointer; outline: none; }
+.mb-hit:focus-visible { stroke: var(--focus); stroke-width: 2; }
+
+.mb-label { pointer-events: none; font-variant-numeric: tabular-nums; }
+.mb-l1 { fill: var(--text-primary); font-size: 12px; font-weight: 650; }
+.mb-l2 { fill: var(--mb-electric); font-size: 10.5px; font-weight: 600; }
+.axis .mb-busy-tick { fill: var(--text-primary); font-weight: 700; }
+
+/* reference lines */
+.mb-lines { transition: opacity 300ms; pointer-events: none; }
+.mb-avg, .mb-busy-line { stroke: var(--mb-line); stroke-width: 1.5; fill: none; }
+.mb-avg { stroke-dasharray: 6 4; }
+.mb-busy-line { stroke-dasharray: 2 3; opacity: 0.8; }
+.mb-ref-label { font-size: 11px; font-variant-numeric: tabular-nums; }
+.mb-ref-name { fill: var(--text-secondary); }
+.mb-ref-val { fill: var(--mb-line); font-weight: 650; }
+
+/* tooltip */
+.mb-tip { min-width: 230px; border-radius: 10px; }
+.mb-tip .tt-title { display: flex; align-items: center; gap: 8px; }
+.mb-tip .row span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.mb-tip .mb-swatch { font-style: normal; }
+.mb-tip-big { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+.mb-tip-big span { font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); }
+.mb-tip-bar { height: 6px; border-radius: 3px; background: var(--mb-classic); overflow: hidden; margin-bottom: 8px; }
+.mb-tip-bar span { display: block; height: 100%; background: var(--mb-electric); }
+.mb-pill { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px;
+  background: var(--mb-busy-bg); color: var(--mb-electric); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-electric) 40%, transparent); }
+.mb-up { color: #2e9e5b; font-weight: 600; }
+.mb-down { color: #dc3c3d; font-weight: 600; }
+
+.mb-caption { border-top: 1px solid var(--grid); padding-top: 10px; margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .mb-chart { height: 380px; }
+  .mb-l2 { display: none; }
+  .mb-chips { margin-left: 0; }
+}
