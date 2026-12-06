@@ -1,6 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+// ?v=<hash> from index.html (see scripts/version-assets.mjs), passed on so config.js is never stale
+const V = new URL(import.meta.url).search;
+const { SUPABASE_URL, SUPABASE_ANON_KEY } = await import(`./config.js${V}`);
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -118,9 +120,9 @@ function analyse(raw, start, end, bike = "both", xvar = "temp") {
 // Outliers inside a window are always date-labelled.
 // Edit from/to (MM-DD) to change a window; replace the file in assets/ to change a GIF.
 const EVENTS = [
-  { id: "sakura", name: "National Cherry Blossom Festival", icon: "🌸", gif: "assets/sakura.gif",
+  { id: "sakura", name: "National Cherry Blossom Festival", icon: "🌸", gif: `assets/sakura.gif${V}`,
     from: "03-20", to: "04-13" },
-  { id: "christmas", name: "Christmas holidays", icon: "🎄", gif: "assets/christmas.gif",
+  { id: "christmas", name: "Christmas holidays", icon: "🎄", gif: `assets/christmas.gif${V}`,
     from: "12-20", to: "12-31" },
 ];
 EVENTS.forEach((ev) => { new Image().src = ev.gif; }); // preload so hover is instant

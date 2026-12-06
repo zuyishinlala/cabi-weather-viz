@@ -4,7 +4,8 @@
   "description": "Capital Bikeshare ridership vs. D.C. weather",
   "scripts": {
     "dev": "nodemon",
-    "start": "python3 dev.py"
+    "start": "python3 dev.py",
+    "version-assets": "node scripts/version-assets.mjs"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

@@ -11,7 +11,8 @@
 // ============================================================================
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
-const DATA_URL = "monthly_bike_type.json";
+const V = new URL(import.meta.url).search; // ?v=<hash> from index.html
+const DATA_URL = `monthly_bike_type.json${V}`;
 const DATA_YEAR = 2025;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -30,7 +31,7 @@ const state = {
 // ---------------------------------------------------------------- Mount
 const link = document.createElement("link");
 link.rel = "stylesheet";
-link.href = "monthly.css";
+link.href = `monthly.css${V}`;
 document.head.appendChild(link);
 
 const card = document.createElement("section");

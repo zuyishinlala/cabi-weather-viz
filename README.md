@@ -32,6 +32,13 @@ git push -u origin main
 ```
 GitHub → repo **Settings → Pages** → Source: *Deploy from a branch* → `main` / `/ (root)`.
 
+## Cache busting (run before each commit)
+```bash
+npm run version-assets
+```
+Stamps `?v=<hash>` onto the scripts/styles in `index.html` (and the files they load), so
+visitors never get a fresh `index.html` mixed with cached old scripts after a deploy.
+
 ## Using the page
 - **Start date / End date** (calendar pickers) choose which days are plotted and fitted.
   Defaults to the latest year in the data; **Reset** goes back to that.
