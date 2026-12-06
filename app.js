@@ -8,16 +8,16 @@ const fmtInt = d3.format(",.0f");
 const fmtSigned = (v) => (v >= 0 ? "+" : "−") + fmtInt(Math.abs(v));
 const fmtDay = d3.timeFormat("%b %d");
 const fmtLong = d3.timeFormat("%a, %b %d, %Y");
-const fmtISO = d3.timeFormat("%Y-%m-%d");
 const parseISO = d3.timeParse("%Y-%m-%d");
 
 const state = {
   station: null,       // null = all stations
-  year: null,          // null = all years
+  start: null,         // ISO date — first day plotted
+  end: null,           // ISO date — last day plotted
   bike: "both",
   xvar: "temp",        // "temp" | "rain"  (what the x axis shows)        // "both" | "electric" | "classic"  (what the y axis counts)
   raw: [],             // rows from Supabase for the current station
-  rows: [],            // analysed rows for current year
+  rows: [],            // analysed rows for the current date range
   model: null,
   focus: null,         // ISO date string
   showAll: false,
@@ -101,10 +101,10 @@ const XVARS = {
           at: (v) => `${v.toFixed(2)} in rain`, unit: "+1 in of rain", noun: "rainfall" },
 };
 
-function analyse(raw, year, bike = "both", xvar = "temp") {
+function analyse(raw, start, end, bike = "both", xvar = "temp") {
   const rows = raw
     .map((d) => ({ ...d, trips: pickTrips(d, bike), xv: XVARS[xvar].get(d) }))
-    .filter((d) => d.xv != null && d.trips != null && (year == null || d.date.getFullYear() === year));
+    .filter((d) => d.xv != null && d.trips != null && (!start || d.day >= start) && (!end || d.day <= end));
   if (rows.length < 3) return { rows, model: null, sd: 0 };
   const model = huberFit(rows.map((d) => d.xv), rows.map((d) => d.trips));
   rows.forEach((d) => { d.expected = model.predict(d.xv); d.residual = d.trips - d.expected; });
@@ -205,7 +205,7 @@ function renderChart() {
       .text((d) => fmtDay(d.date));
   }
 
-  // focus ring for searched date
+  // focus ring for the selected date
   const focused = rows.find((d) => d.day === state.focus);
   if (focused) {
     svg.append("circle").attr("class", "focus-ring").attr("r", 12)
@@ -311,26 +311,37 @@ function renderChips() {
 }
 
 function renderAll() {
-  const yrs = state.year ?? "all years";
+  const span = state.start && state.end ? `${fmtLong(parseISO(state.start))} – ${fmtLong(parseISO(state.end))}` : "";
   const xn = XVARS[state.xvar].noun;
   $("page-title").textContent = `Capital Bikeshare daily trips vs. ${state.xvar === "temp" ? "average temperature" : "rainfall"} in D.C.`;
   $("trend-label").textContent = `Expected trips for that ${xn} (robust fit)`;
-  $("subtitle").textContent = `All stations · ${BIKES[state.bike].label} · ${yrs} · each dot is one day`;
+  $("subtitle").textContent = `All stations · ${BIKES[state.bike].label} · ${span} · each dot is one day`;
   renderChips(); renderTiles(); renderChart(); renderCaption(); renderTable();
 }
 
 // ---------------------------------------------------------------- State changes
 function msg(text, isError = false) { $("message").textContent = text; $("message").classList.toggle("error", isError); }
 
-function populateYears(raw) {
-  const years = [...new Set(raw.map((d) => d.date.getFullYear()))].sort();
-  if (state.year == null || !years.includes(state.year)) state.year = years.at(-1) ?? null;
-  $("year").innerHTML = years.map((y) => `<option value="${y}">${y}</option>`).join("") + `<option value="all">All years</option>`;
-  $("year").value = state.year ?? "all";
+// Date range: defaults to the latest calendar year in the data.
+function initRange(raw) {
+  if (!raw.length) return;
+  const lo = raw[0].day, hi = raw.at(-1).day;
+  for (const id of ["start", "end"]) { $(id).min = lo; $(id).max = hi; }
+  if (!state.start || state.start < lo || state.start > hi) state.start = hi.slice(0, 4) + "-01-01" < lo ? lo : hi.slice(0, 4) + "-01-01";
+  if (!state.end || state.end > hi || state.end < lo) state.end = hi;
+  $("start").value = state.start; $("end").value = state.end;
+}
+
+function setRange(start, end) {
+  if (start && end && start > end) [start, end] = [end, start];
+  state.start = start; state.end = end;
+  $("start").value = start; $("end").value = end;
+  if (state.focus && (state.focus < start || state.focus > end)) state.focus = null;
+  recompute(); renderAll();
 }
 
 function recompute() {
-  const { rows, model } = analyse(state.raw, state.year, state.bike, state.xvar);
+  const { rows, model } = analyse(state.raw, state.start, state.end, state.bike, state.xvar);
   if (model) tagEvents(rows);
   state.rows = rows; state.model = model;
 }
@@ -340,7 +351,7 @@ async function setStation(station) {
   try {
     state.raw = await loadRidership(station);
     state.station = station;
-    populateYears(state.raw);
+    initRange(state.raw);
     const hasBikeType = state.raw.some((d) => d.electric != null);
     $("bike").disabled = !hasBikeType;
     if (!hasBikeType) state.bike = "both";
@@ -360,45 +371,9 @@ function setFocus(day) {
   document.querySelector(`tr[data-day="${day}"]`)?.scrollIntoView({ block: "nearest" });
 }
 
-// ---------------------------------------------------------------- Search
-const dateFormats = ["%Y-%m-%d", "%m/%d/%Y", "%b %d %Y", "%B %d %Y", "%b %d", "%B %d", "%m/%d", "%d %b %Y", "%d %B %Y"].map(d3.timeParse);
-function parseDateQuery(q) {
-  const s = q.replace(/,/g, " ").replace(/\s+/g, " ").trim();
-  for (const p of dateFormats) {
-    const d = p(s);
-    if (d) {
-      if (d.getFullYear() === 1900) d.setFullYear(state.year ?? new Date().getFullYear());
-      return d;
-    }
-  }
-  return null;
-}
-
-async function handleSearch(q) {
-  q = q.trim();
-  if (!q) return;
-  const date = parseDateQuery(q);
-  if (date) {
-    const iso = fmtISO(date);
-    const row = state.raw.find((d) => d.day === iso);
-    if (!row) return msg(`No data for ${iso}.`, true);
-    if (XVARS[state.xvar].get(row) == null) return msg(`${iso} has no ${XVARS[state.xvar].noun} reading.`, true);
-    if (state.year !== null && state.year !== date.getFullYear()) { state.year = date.getFullYear(); $("year").value = state.year; recompute(); }
-    msg("");
-    setFocus(iso);
-    $("search").value = "";
-    return;
-  }
-  msg(`“${q}” isn’t a date I recognise. Try 2025-05-13, 5/13/2025 or May 13.`, true);
-}
-
 // ---------------------------------------------------------------- Wire up
-$("search-form").addEventListener("submit", (e) => { e.preventDefault(); handleSearch($("search").value); });
-$("year").addEventListener("change", (e) => {
-  state.year = e.target.value === "all" ? null : +e.target.value;
-  if (state.focus && state.year != null && !state.focus.startsWith(String(state.year))) state.focus = null;
-  recompute(); renderAll();
-});
+$("range-form").addEventListener("change", () => setRange($("start").value || $("start").min, $("end").value || $("end").max));
+$("range-reset").addEventListener("click", () => { state.start = state.end = null; initRange(state.raw); setRange(state.start, state.end); });
 $("xvar").addEventListener("change", (e) => {
   state.xvar = e.target.value;
   recompute(); renderAll();

@@ -56,22 +56,18 @@ h2 { font-size: 1rem; margin: 0; }
 
 /* controls */
 .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.search {
-  flex: 1 1 420px; display: flex; align-items: center; gap: 8px;
-  background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px;
-  padding: 0 12px; color: var(--text-secondary);
-}
-.search:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent); }
-.search input {
-  flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary);
-  font: inherit; padding: 10px 0;
-}
 button, select {
   font: inherit; color: var(--text-primary); background: var(--surface-1);
   border: 1px solid var(--axis); border-radius: 8px; padding: 9px 14px; cursor: pointer;
 }
-button[type=submit] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
-.year { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.date-field { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); font-size: 0.8rem; }
+.date-field input {
+  font: inherit; font-size: 0.95rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; cursor: pointer;
+}
+.date-field input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent); }
+.date-sep { color: var(--text-secondary); align-self: flex-end; padding-bottom: 10px; }
+#range-form { align-items: flex-end; }
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; min-height: 4px; }
 .chip {

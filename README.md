@@ -32,6 +32,9 @@ git push -u origin main
 ```
 GitHub → repo **Settings → Pages** → Source: *Deploy from a branch* → `main` / `/ (root)`.
 
-## Using the search bar
-- **Date** (`2025-05-13`, `5/13/2025`, `May 13`) → highlights that day and pins its tooltip.
-- Click any dot or any table row to focus that day. Use the × chips to reset.
+## Using the page
+- **Start date / End date** (calendar pickers) choose which days are plotted and fitted.
+  Defaults to the latest year in the data; **Reset** goes back to that.
+- **Trips per day** (top-left): Both / E-bike / Classic bike. **X axis**: Temperature or Rain.
+- Click any dot or table row to focus that day. Hover Cherry Blossom Festival (Mar 20 – Apr 13)
+  or Christmas holiday (Dec 20 – 31) days to see the GIF tooltip.
