@@ -277,20 +277,6 @@ function renderTiles() {
   $("tiles").innerHTML = tiles.map(([l, v]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
 }
 
-function renderCaption() {
-  const outs = state.rows.filter((d) => d.isOutlier);
-  if (!outs.length) { $("caption").textContent = `No days fall outside 1.96σ of the ${XVARS[state.xvar].noun} trend.`; return; }
-  const low = d3.least(outs.filter((d) => d.residual < 0), (d) => d.residual);
-  const high = d3.greatest(outs.filter((d) => d.residual > 0), (d) => d.residual);
-  const wetLows = outs.filter((d) => d.residual < 0 && (d.precip_in >= 0.25 || d.snowfall_in > 0)).length;
-  const lowCount = outs.filter((d) => d.residual < 0).length;
-  const parts = [];
-  if (low) parts.push(`Biggest shortfall: ${fmtDay(low.date)} (${fmtSigned(low.residual)} trips vs. expected, ${low.precip_in.toFixed(2)} in of rain${low.snowfall_in > 0 ? `, ${low.snowfall_in} in snow` : ""}).`);
-  if (lowCount) parts.push(`${wetLows} of ${lowCount} low outliers had ≥ 0.25 in of rain or any snow.`);
-  if (high) parts.push(`Biggest surplus: ${fmtDay(high.date)} (${fmtSigned(high.residual)} trips). Ridership that high for the ${XVARS[state.xvar].noun} may point to a special event.`);
-  $("caption").textContent = parts.join(" ");
-}
-
 function renderTable() {
   const rows = state.showAll ? state.rows : state.rows.filter((d) => d.isOutlier);
   $("table-title").textContent = state.showAll ? `All days (${rows.length})` : `Outlier days (${rows.length})`;
@@ -316,7 +302,7 @@ function renderAll() {
   $("page-title").textContent = `Capital Bikeshare daily trips vs. ${state.xvar === "temp" ? "average temperature" : "rainfall"} in D.C.`;
   $("trend-label").textContent = `Expected trips for that ${xn} (robust fit)`;
   $("subtitle").textContent = `All stations · ${BIKES[state.bike].label} · ${span} · each dot is one day`;
-  renderChips(); renderTiles(); renderChart(); renderCaption(); renderTable();
+  renderChips(); renderTiles(); renderChart(); renderTable();
 }
 
 // ---------------------------------------------------------------- State changes

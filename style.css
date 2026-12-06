@@ -118,7 +118,6 @@ button, select {
   paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
 .hover-ring { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
 .focus-ring { fill: none; stroke: var(--focus); stroke-width: 3; pointer-events: none; }
-.caption { color: var(--text-secondary); font-size: 0.9rem; margin: 8px 0 0; }
 
 .tooltip {
   position: absolute; pointer-events: none; z-index: 5; min-width: 200px;
