@@ -1,0 +1,5 @@
+/* Standalone shell and optional iframe presentation. */
+.topbar{justify-content:space-between}.module-label{margin-left:auto;font:12px var(--mono);letter-spacing:.9px;color:var(--muted);white-space:nowrap}
+.trip-map-embedded{scroll-padding-top:12px}.trip-map-embedded .topbar,.trip-map-embedded .intro,.trip-map-embedded .site-footer{display:none}.trip-map-embedded main{max-width:none;padding:12px}.trip-map-embedded .map-footnote{margin:12px 2px 16px}
+@media(max-width:760px){.topbar{height:66px;min-height:66px;padding:0 20px}.module-label{font-size:11px}}
+@media(max-width:430px){.module-label{display:none}.topbar{padding:0 13px}.trip-map-embedded main{padding:8px}}
