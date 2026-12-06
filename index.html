@@ -9,7 +9,7 @@
 <body>
   <main class="viz-root">
     <header>
-      <h1>Capital Bikeshare daily trips vs. average temperature in D.C.</h1>
+      <h1 id="page-title">Capital Bikeshare daily trips vs. average temperature in D.C.</h1>
       <p class="subtitle" id="subtitle">Loading…</p>
     </header>
 
@@ -35,13 +35,30 @@
       <div class="legend" id="legend">
         <span class="lg"><svg width="14" height="14"><circle cx="7" cy="7" r="5" class="lg-dot"/></svg>Normal day</span>
         <span class="lg"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" class="lg-out"/></svg>Outlier (|residual| &gt; 1.96σ)</span>
-        <span class="lg"><svg width="24" height="14"><line x1="1" y1="7" x2="23" y2="7" class="lg-trend"/></svg>Expected trips for that temperature (robust fit)</span>
+        <span class="lg"><svg width="24" height="14"><line x1="1" y1="7" x2="23" y2="7" class="lg-trend"/></svg><span id="trend-label">Expected trips for that temperature (robust fit)</span></span>
         <span class="lg precip">Precipitation (in)
           <span class="ramp" id="ramp"></span>
           <span id="ramp-max"></span>
         </span>
       </div>
-      <div id="chart" class="chart"></div>
+      <div class="chart-row">
+        <div class="y-control">
+          <label for="bike">Trips per day</label>
+          <select id="bike">
+            <option value="both">Both</option>
+            <option value="electric">E-bike</option>
+            <option value="classic">Classic bike</option>
+          </select>
+        </div>
+        <div id="chart" class="chart"></div>
+        <div class="x-control">
+          <label for="xvar">X axis</label>
+          <select id="xvar">
+            <option value="temp">Temperature (°F)</option>
+            <option value="rain">Rain (inches)</option>
+          </select>
+        </div>
+      </div>
       <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
       <p class="caption" id="caption"></p>
     </section>

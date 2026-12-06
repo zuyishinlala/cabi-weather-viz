@@ -14,6 +14,7 @@
   --focus: #6a4ce2;
   --ramp-lo: #cce3fd;      /* sequential blue 100 */
   --ramp-hi: #0e3d7e;      /* sequential blue 700 */
+  --ramp-mid: #84b9f3;     /* sequential blue 250 */
 }
 @media (prefers-color-scheme: dark) {
   .viz-root {
@@ -32,6 +33,7 @@
     --focus: #9887ef;
     --ramp-lo: #1757ac;
     --ramp-hi: #cce3fd;
+    --ramp-mid: #338ced;
   }
 }
 
@@ -93,13 +95,20 @@ button[type=submit] { background: var(--text-primary); color: var(--surface-1); 
 }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 4px; }
 .lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg[hidden] { display: none; }
 .lg-dot { fill: var(--ramp-lo); stroke: var(--dot-ring); stroke-width: 1; }
 .lg-out { fill: var(--outlier); stroke: var(--outlier-ring); stroke-width: 1.5; }
 .lg-trend { stroke: var(--trend); stroke-width: 2; stroke-dasharray: 6 4; }
 .ramp { display: inline-block; width: 110px; height: 10px; border-radius: 3px;
   background: linear-gradient(90deg, var(--ramp-lo), var(--ramp-hi)); border: 1px solid var(--border); }
 .lg.precip::before { content: ""; }
+.chart-row { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
 .chart { width: 100%; height: 520px; }
+.y-control { display: flex; align-items: center; gap: 8px; align-self: flex-start; }
+.y-control label, .x-control label { color: var(--text-secondary); font-size: 12px; }
+.x-control { display: flex; align-items: center; gap: 8px; align-self: center; margin-top: -6px; }
+.x-control select { padding: 6px 8px; font-size: 0.85rem; }
+.y-control select { padding: 6px 8px; font-size: 0.85rem; }
 .chart svg { display: block; overflow: visible; }
 .axis text { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .axis path, .axis line { stroke: var(--axis); }
@@ -139,7 +148,9 @@ tbody tr.is-outlier td:first-child::before { content: "◆ "; color: var(--outli
 tbody tr.is-focus { outline: 2px solid var(--focus); outline-offset: -2px; }
 footer { color: var(--text-secondary); font-size: 0.8rem; }
 
-@media (max-width: 640px) { .chart { height: 420px; } }
+@media (max-width: 640px) {
+  .chart { height: 420px; }
+}
 
 /* event GIF as the tooltip background (Cherry Blossom / Christmas days) */
 .tooltip.has-gif {
@@ -147,4 +158,3 @@ footer { color: var(--text-secondary); font-size: 0.8rem; }
   border-color: transparent; text-shadow: 0 0 3px var(--surface-1), 0 0 6px var(--surface-1);
 }
 .tooltip.has-gif .row span:first-child { color: var(--text-primary); }
-.event-label { font-size: 12px; }

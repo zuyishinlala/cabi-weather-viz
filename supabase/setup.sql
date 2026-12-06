@@ -8,17 +8,19 @@
 create index if not exists dc_records_started_at_idx
   on public.dc_records (started_at);
 
--- 2) Pre-aggregated daily trip counts per start station.
+-- 2) Pre-aggregated daily trip counts per start station and bike type
+--    (bike = 'electric' for rideable_type 'electric_bike', otherwise 'classic').
 --    The browser never touches the millions of raw rows — only this rollup.
 drop materialized view if exists public.daily_station_trips cascade;
 create materialized view public.daily_station_trips as
 select
   started_at::date                                              as day,
   coalesce(nullif(trim(start_station_name), ''), '(No station / dockless)') as station,
+  case when rideable_type = 'electric_bike' then 'electric' else 'classic' end as bike,
   count(*)::int                                                 as trips
 from public.dc_records
 where started_at is not null
-group by 1, 2;
+group by 1, 2, 3;
 
 create index daily_station_trips_station_day_idx on public.daily_station_trips (station, day);
 create index daily_station_trips_day_idx         on public.daily_station_trips (day);
@@ -32,10 +34,13 @@ revoke all on public.daily_station_trips from anon, authenticated;
 --    Days inside the data range with zero trips for a station are kept (as 0),
 --    so the regression isn't biased toward busy days.
 --    Assumes dca_weather.date is text formatted 'YYYY-MM-DD'.
+drop function if exists public.get_daily_ridership(text);  -- return columns changed
 create or replace function public.get_daily_ridership(p_station text default null)
 returns table (
-  day          text,
-  trips        bigint,
+  day            text,
+  trips          bigint,
+  electric_trips bigint,
+  classic_trips  bigint,
   tavg_f       double precision,
   tmax_f       bigint,
   tmin_f       bigint,
@@ -53,12 +58,15 @@ as $$
     from daily_station_trips d
   ),
   agg as (
-    select to_char(d.day, 'YYYY-MM-DD') as day, sum(d.trips)::bigint as trips
+    select to_char(d.day, 'YYYY-MM-DD') as day,
+           sum(d.trips)::bigint as trips,
+           sum(d.trips) filter (where d.bike = 'electric')::bigint as electric_trips,
+           sum(d.trips) filter (where d.bike = 'classic')::bigint  as classic_trips
     from daily_station_trips d
     where p_station is null or d.station = p_station
     group by d.day
   )
-  select w.date, coalesce(a.trips, 0), w.tavg_f, w.tmax_f, w.tmin_f, w.precip_in, w.snowfall_in
+  select w.date, coalesce(a.trips, 0), coalesce(a.electric_trips, 0), coalesce(a.classic_trips, 0), w.tavg_f, w.tmax_f, w.tmin_f, w.precip_in, w.snowfall_in
   from dca_weather w
   cross join bounds b
   left join agg a on a.day = w.date

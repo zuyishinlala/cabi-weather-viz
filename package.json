@@ -1,0 +1,12 @@
+{
+  "name": "cabi-weather-viz",
+  "private": true,
+  "description": "Capital Bikeshare ridership vs. D.C. weather",
+  "scripts": {
+    "dev": "nodemon",
+    "start": "python3 dev.py"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

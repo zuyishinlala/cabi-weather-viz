@@ -1,0 +1,7 @@
+{
+  "watch": ["dev.py"],
+  "ext": "py",
+  "exec": "python3 dev.py",
+  "signal": "SIGTERM",
+  "delay": 300
+}

@@ -16,8 +16,11 @@ Put your Project URL and the **anon / public** key in `config.js`
 
 ## 3. Run locally
 ```bash
-python3 -m http.server 8000   # then open http://localhost:8000
+npm install      # first time only (installs nodemon)
+npm run dev      # http://localhost:8000 — browser reloads on file changes
 ```
+`npm run dev` runs `dev.py` under nodemon: editing html/js/css/gif reloads the browser,
+and editing `dev.py` itself restarts the server. Without Node: `python3 dev.py`.
 (Opening index.html directly via file:// won't work — ES modules need a server.)
 
 ## 4. Deploy to GitHub Pages
