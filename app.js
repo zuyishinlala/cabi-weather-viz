@@ -95,6 +95,26 @@ function analyse(raw, year) {
   return { rows, model, sd };
 }
 
+// ---------------------------------------------------------------- Special events
+// Hovering any day inside a window shows the GIF as the tooltip background.
+// Outliers inside a window are always date-labelled.
+// Edit from/to (MM-DD) to change a window; replace the file in assets/ to change a GIF.
+const EVENTS = [
+  { id: "sakura", name: "National Cherry Blossom Festival", icon: "🌸", gif: "assets/sakura.gif",
+    from: "03-20", to: "04-13" },
+  { id: "christmas", name: "Christmas holidays", icon: "🎄", gif: "assets/christmas.gif",
+    from: "12-20", to: "12-31" },
+];
+EVENTS.forEach((ev) => { new Image().src = ev.gif; }); // preload so hover is instant
+
+
+function tagEvents(rows) {
+  for (const d of rows) {
+    const md = d.day.slice(5);
+    d.event = EVENTS.find((ev) => md >= ev.from && md <= ev.to) ?? null;
+  }
+}
+
 // ---------------------------------------------------------------- Render
 const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
 
@@ -146,9 +166,17 @@ function renderChart() {
     .attr("class", "outlier").attr("d", d3.symbol(d3.symbolDiamond, 120))
     .attr("transform", (d) => `translate(${x(d.tavg_f)},${y(d.trips)})`);
 
-  // outlier labels (skip if too many to stay legible)
+  // event days: label the outliers inside each window
+  const eventDays = rows.filter((d) => d.event);
+  svg.append("g").selectAll("text").data(eventDays.filter((d) => d.isOutlier)).join("text")
+    .attr("class", "out-label event-label")
+    .attr("x", (d) => x(d.tavg_f) + (x(d.tavg_f) > W - 120 ? -12 : 12)).attr("y", (d) => y(d.trips) - 8)
+    .attr("text-anchor", (d) => (x(d.tavg_f) > W - 120 ? "end" : "start"))
+    .text((d) => fmtDay(d.date));
+
+  // other outlier labels (skip if too many to stay legible)
   if (outliers.length <= 25) {
-    svg.append("g").selectAll("text").data(outliers).join("text")
+    svg.append("g").selectAll("text").data(outliers.filter((d) => !d.event)).join("text")
       .attr("class", "out-label")
       .attr("x", (d) => x(d.tavg_f) + 8).attr("y", (d) => y(d.trips) - 6)
       .attr("text-anchor", (d) => (x(d.tavg_f) > W - 80 ? "end" : "start"))
@@ -185,8 +213,15 @@ function renderChart() {
       if (i != null && Math.hypot(pts[i][0] - mx, pts[i][1] - my) <= 30) setFocus(rows[i].day);
     });
 
-  function hideTip() { ring.style("display", "none"); tip.hidden = true; }
+  function setBg(ev) {
+    tip.classList.toggle("has-gif", !!ev);
+    tip.style.backgroundImage = ev
+      ? `linear-gradient(color-mix(in srgb, var(--surface-1) 55%, transparent), color-mix(in srgb, var(--surface-1) 55%, transparent)), url("${ev.gif}")`
+      : "";
+  }
+  function hideTip() { ring.style("display", "none"); tip.hidden = true; setBg(null); }
   function showTip(d, [px, py]) {
+    setBg(d.event);
     tip.innerHTML = `
       <div class="tt-title">${fmtLong(d.date)}</div>
       <div class="row"><span>Trips</span><span>${fmtInt(d.trips)}</span></div>
@@ -195,7 +230,8 @@ function renderChart() {
       <div class="row"><span>Precipitation</span><span>${d.precip_in.toFixed(2)} in</span></div>
       ${d.snowfall_in > 0 ? `<div class="row"><span>Snowfall</span><span>${d.snowfall_in.toFixed(1)} in</span></div>` : ""}
       ${d.tmax_f != null ? `<div class="row"><span>High / low</span><span>${d.tmax_f}° / ${d.tmin_f}°</span></div>` : ""}
-      ${d.isOutlier ? `<div class="tag">◆ Outlier — ${d.residual > 0 ? "far above" : "far below"} expected</div>` : ""}`;
+      ${d.isOutlier ? `<div class="tag">◆ Outlier — ${d.residual > 0 ? "far above" : "far below"} expected</div>` : ""}
+      ${d.event ? `<div class="tag">${d.event.icon} ${d.event.name}</div>` : ""}`;
     tip.hidden = false;
     const card = host.parentElement.getBoundingClientRect();
     const hr = host.getBoundingClientRect();
@@ -239,7 +275,7 @@ function renderTable() {
   const sorted = state.showAll ? rows : [...rows].sort((a, b) => a.residual - b.residual);
   $("table").querySelector("tbody").innerHTML = sorted.map((d) => `
     <tr data-day="${d.day}" class="${d.isOutlier ? "is-outlier" : ""} ${d.day === state.focus ? "is-focus" : ""}">
-      <td>${fmtLong(d.date)}</td><td class="num">${d.tavg_f.toFixed(1)}</td>
+      <td>${fmtLong(d.date)}${d.event ? ` ${d.event.icon}` : ""}</td><td class="num">${d.tavg_f.toFixed(1)}</td>
       <td class="num">${d.precip_in.toFixed(2)}</td><td class="num">${d.snowfall_in.toFixed(1)}</td>
       <td class="num">${fmtInt(d.trips)}</td><td class="num">${fmtInt(d.expected)}</td>
       <td class="num">${fmtSigned(d.residual)}</td>
@@ -270,6 +306,7 @@ function populateYears(raw) {
 
 function recompute() {
   const { rows, model } = analyse(state.raw, state.year);
+  if (model) tagEvents(rows);
   state.rows = rows; state.model = model;
 }
 

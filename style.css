@@ -140,3 +140,11 @@ tbody tr.is-focus { outline: 2px solid var(--focus); outline-offset: -2px; }
 footer { color: var(--text-secondary); font-size: 0.8rem; }
 
 @media (max-width: 640px) { .chart { height: 420px; } }
+
+/* event GIF as the tooltip background (Cherry Blossom / Christmas days) */
+.tooltip.has-gif {
+  min-width: 280px; min-height: 190px; background-size: cover; background-position: center;
+  border-color: transparent; text-shadow: 0 0 3px var(--surface-1), 0 0 6px var(--surface-1);
+}
+.tooltip.has-gif .row span:first-child { color: var(--text-primary); }
+.event-label { font-size: 12px; }
