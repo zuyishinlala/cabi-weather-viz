@@ -18,12 +18,11 @@
     metric: 'net',
     mode: parameters.get('interval') === 'day' ? 'day' : 'month',
     bike: ['electric', 'classic'].includes(parameters.get('bike')) ? parameters.get('bike') : 'all',
-    view: parameters.get('view') === 'stations' ? 'stations' : 'heat',
+    view: parameters.get('view') === 'heat' ? 'heat' : 'stations',
     day: initialDay, selected: null, playing: false, data: null, weather: {},
     periodCounts: null, daily: null, monthly: null, maxDay: 1, maxMonth: 1
   };
   state.previousView = state.view;
-  if (state.metric === 'net') state.view = 'stations';
   const metricText = {
     starts: {noun:'starts', title:'Trip starts', explanation:'Borrowing activity at recorded start locations.', timeline:'Trip starts over time'},
     returns: {noun:'returns', title:'Trip returns', explanation:'Returning activity at recorded end locations, dated by return time.', timeline:'Trip returns over time'},
@@ -33,7 +32,7 @@
   const locationName = s => s.kind === 'offstation' ? 'Off-station area' : s.name;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const flowColor = value => state.metric === 'net' && value < 0 ? '#cd7335' : '#6650d1';
-  let map, boundary, heat, markers, selectedRing, tiles, playback;
+  let map, boundary, heat, heatIn, heatOut, markers, selectedRing, tiles, playback;
   let resizeObserver;
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateFor = index => new Date(Date.UTC(2025, 0, index + 1));
@@ -106,13 +105,17 @@
     selectedRing = L.layerGroup().addTo(map);
     heat = L.heatLayer([], { minOpacity: .13, radius: 30, blur: 23, maxZoom: 11,
       gradient: { .12: '#abdbea', .3: '#83c1ee', .5: '#4d99e2', .7: '#7c6cde', .9: '#613aba', 1: '#45248e' } }).addTo(map);
+    heatIn = L.heatLayer([], { minOpacity: .05, radius: 30, blur: 23, maxZoom: 11,
+      gradient: { .15: '#e4defa', .4: '#b0a2ee', .65: '#7d66de', .85: '#5b40c9', 1: '#3f2596' } }).addTo(map);
+    heatOut = L.heatLayer([], { minOpacity: .05, radius: 30, blur: 23, maxZoom: 11,
+      gradient: { .15: '#fbe3d2', .4: '#f2b48a', .65: '#e08549', .85: '#c96a2c', 1: '#94481a' } }).addTo(map);
     resetMap();
     map.on('zoomend', () => {
       // A roughly 350 m smoothing footprint, rather than a fixed pixel size.
       const center = map.getCenter();
       const metersPerPixel = 40075016.686 * Math.cos(center.lat * Math.PI / 180) / Math.pow(2, map.getZoom() + 8);
       const radius = Math.max(8, Math.min(220, 230 / metersPerPixel));
-      heat.setOptions({ radius, blur: Math.max(8, radius * .72) });
+      for (const layer of [heat, heatIn, heatOut]) layer.setOptions({ radius, blur: Math.max(8, radius * .72) });
     });
     map.fire('zoomend');
   }
@@ -133,8 +136,10 @@
     const text=metricText[state.metric],net=state.metric==='net';
     document.body.dataset.metric=state.metric;
     document.querySelectorAll('button[data-metric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.metric===state.metric));
-    document.querySelector('[data-view="heat"]').disabled=net;
-    document.querySelector('[data-view="heat"]').title=net?'Net flow uses signed circles to show inflow and outflow.':'';
+    document.querySelector('[data-view="heat"]').disabled=false;
+    $('net-legend-note').innerHTML = state.view==='heat'
+      ? 'Purple glow = net inflow, orange glow = net outflow.<br>Stronger glow = larger net trips.'
+      : 'Circle area = absolute net trips.<br>Dashed circles: off-station areas.';
     $('station-view-label').textContent=net?'Locations':'Stations';
     $('metric-explanation').textContent=text.explanation;
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode));
@@ -225,11 +230,19 @@
     }
     // A fixed upper intensity threshold emphasizes the common range without
     // rescaling each period; exceptionally busy locations saturate the ramp.
+    // Net flow can't be one heatmap (values are signed), so it uses two: purple for net
+    // inflow (more returns), orange for net outflow (more starts), each from |net trips|.
+    const showHeat = state.view === 'heat';
     heat.setOptions({ max: domain * .65 });
-    if (state.view === 'heat') { if (!map.hasLayer(heat)) heat.addTo(map); heat.setLatLngs(points); }
-    // Keep the heat canvas attached while clearing it. Removing a layer during
+    // Net values are mostly small next to the year's most extreme location, so a linear scale leaves
+    // most of D.C. invisible. A square-root scale keeps big flows strongest but shows modest ones too.
+    const netWeight = v => Math.sqrt(Math.abs(v) / domain);
+    for (const layer of [heatIn, heatOut]) layer.setOptions({ max: .45 });
+    // Keep the heat canvases attached while clearing them. Removing a layer during
     // its queued animation frame can leave leaflet.heat with a null map.
-    else heat.setLatLngs([]);
+    heat.setLatLngs(showHeat && !net ? points : []);
+    heatIn.setLatLngs(showHeat && net ? points.filter(p => p[2] > 0).map(([la, ln, v]) => [la, ln, netWeight(v)]) : []);
+    heatOut.setLatLngs(showHeat && net ? points.filter(p => p[2] < 0).map(([la, ln, v]) => [la, ln, netWeight(v)]) : []);
   }
 
   function renderMap() {
@@ -480,7 +493,7 @@
     }));
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!state.data) return; stop(); state.mode=b.dataset.mode; render(); }));
     document.querySelectorAll('[data-bike]').forEach(b => b.addEventListener('click', () => { if (!state.data) return; state.bike=b.dataset.bike; render(); }));
-    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { if (!state.data || state.metric==='net'&&b.dataset.view==='heat') return; state.view=b.dataset.view; render(); }));
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { if (!state.data || false) return; state.view=b.dataset.view; render(); }));
     $('time-slider').addEventListener('input', e => {
       stop(); const value=Number(e.target.value); state.day=state.mode==='day' ? value : monthStarts[value]; render();
     });
