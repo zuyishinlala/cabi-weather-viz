@@ -250,7 +250,7 @@ function render(A) {
     <div class="st-stats">
       <div class="st-stat st-c-temp"><div class="st-stat-num">+${fmtInt(A.fit.b)}</div><div class="st-stat-sub">trips per day for every 1°F warmer</div></div>
       <div class="st-stat st-c-rain"><div class="st-stat-num">${fmtPctSigned(wetter.vsDry)}</div><div class="st-stat-sub">trips on days with over 0.10 in of rain, vs. dry days</div></div>
-      <div class="st-stat st-c-holiday"><div class="st-stat-num">${A.outliers.length}</div><div class="st-stat-sub">unusual days, most tied to holidays or festivals</div></div>
+      <div class="st-stat st-c-holiday"><div class="st-stat-num">${A.outliers.length}</div><div class="st-stat-sub">outlier days, many tied to holidays or festivals</div></div>
     </div>
   </header>
 
@@ -260,7 +260,7 @@ function render(A) {
         <p class="st-step-n">01</p>
         <h3>When do people ride?</h3>
         <p class="st-key">When it is warm. Each 1°F adds about ${fmtInt(A.fit.b)} trips a day. Days with more than 0.10 in of rain average ${Math.abs(wetter.vsDry * 100).toFixed(0)}% fewer trips than dry days, and holidays empty the docks most: ${EVENTS[lowest.day] || fmtDay(lowest.date)} fell ${fmtInt(Math.abs(lowest.residual))} trips short.</p>
-        <p class="st-legend"><i class="st-sw st-sw-sun"></i>Dry <i class="st-sw st-sw-rain1"></i>Up to 0.10 in <i class="st-sw st-sw-rain"></i>Over 0.10 in <i class="st-sw st-sw-ring"></i>Unusual day</p>
+        <p class="st-legend"><i class="st-sw st-sw-sun"></i>Dry <i class="st-sw st-sw-rain1"></i>Up to 0.10 in <i class="st-sw st-sw-rain"></i>Over 0.10 in <i class="st-sw st-sw-ring"></i>Outlier day</p>
         <p class="st-try"><b>Scatter plot</b> · one dot per day · try a date range, the rain view, or hover any day</p>
         ${goTo("weather", "Open the scatter plot", "legend")}
       </div>
