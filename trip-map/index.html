@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="vendor/leaflet.css?v=a783710282">
   <link rel="stylesheet" href="styles/map.css?v=5af58c988f">
   <link rel="stylesheet" href="styles/timeline.css?v=dd33cec28b">
-  <link rel="stylesheet" href="styles/flows.css?v=4843ce176c">
+  <link rel="stylesheet" href="styles/flows.css?v=d3deef5d8e">
   <link rel="stylesheet" href="styles/module.css?v=58227483ae">
   <script src="vendor/d3.min.js?v=f2094bbf61" defer></script>
   <script src="vendor/leaflet.js?v=db49d009c8" defer></script>
   <script src="vendor/leaflet-heat.js?v=eb952aae58" defer></script>
   <script src="flow-model.js?v=08370ebf8c" defer></script>
-  <script src="trip-map.js?v=f1c476c334" defer></script>
+  <script src="trip-map.js?v=2b9f3b807c" defer></script>
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -44,9 +44,9 @@
   </section>
 
   <section class="explorer" aria-label="D.C. trip density explorer">
-    <div class="metric-toolbar"><div class="segmented metric-switch" role="group" aria-label="Trip measure"><button type="button" data-metric="starts" aria-pressed="true" disabled>Starts</button><button type="button" data-metric="returns" aria-pressed="false" disabled>Returns</button><button type="button" data-metric="net" aria-pressed="false" disabled>Net flow</button></div><p id="metric-explanation">Borrowing activity at recorded start locations.</p></div>
+    <div class="metric-toolbar"><div class="segmented metric-switch" role="group" hidden aria-label="Trip measure"><button type="button" data-metric="starts" aria-pressed="true" disabled>Starts</button><button type="button" data-metric="returns" aria-pressed="false" disabled>Returns</button><button type="button" data-metric="net" aria-pressed="false" disabled>Net flow</button></div><p id="metric-explanation">Borrowing activity at recorded start locations.</p></div>
     <div class="toolbar">
-      <div class="view-switch segmented" role="group" aria-label="Map display"><button type="button" data-view="heat" aria-pressed="true"><svg class="icon"><use href="#layers-icon"/></svg>Heatmap</button><button type="button" data-view="stations" aria-pressed="false"><svg class="icon"><use href="#pin-icon"/></svg><span id="station-view-label">Stations</span></button></div>
+      <div class="view-switch segmented" role="group" hidden aria-label="Map display"><button type="button" data-view="heat" aria-pressed="true"><svg class="icon"><use href="#layers-icon"/></svg>Heatmap</button><button type="button" data-view="stations" aria-pressed="false"><svg class="icon"><use href="#pin-icon"/></svg><span id="station-view-label">Stations</span></button></div>
       <div class="bike-filter"><span class="control-label">BIKE TYPE</span><div class="segmented" role="group" aria-label="Bike type"><button type="button" data-bike="all" aria-pressed="true">All bikes</button><button type="button" data-bike="electric" aria-pressed="false">E-bike</button><button type="button" data-bike="classic" aria-pressed="false">Classic</button></div></div>
       <button id="reset-map" class="text-button reset-map" type="button"><svg class="icon"><use href="#target-icon"/></svg>Reset map</button>
     </div>

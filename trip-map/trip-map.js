@@ -14,7 +14,8 @@
   const parsed = Date.parse(initialDate + 'T12:00:00Z');
   const initialDay = Number.isFinite(parsed) ? Math.max(0, Math.min(364, Math.floor((parsed - Date.UTC(2025, 0, 1)) / 86400000))) : 134;
   const state = {
-    metric: ['returns','net'].includes(parameters.get('metric')) ? parameters.get('metric') : 'starts',
+    // Only the Net flow map is shown on the site; the Starts / Returns switch is hidden in index.html.
+    metric: 'net',
     mode: parameters.get('interval') === 'day' ? 'day' : 'month',
     bike: ['electric', 'classic'].includes(parameters.get('bike')) ? parameters.get('bike') : 'all',
     view: parameters.get('view') === 'stations' ? 'stations' : 'heat',
