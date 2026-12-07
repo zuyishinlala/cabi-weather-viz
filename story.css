@@ -213,3 +213,29 @@
 @media (prefers-color-scheme: dark) {
   .st-sw-out { background: #ffdbb6; }
 }
+
+/* ---------------------------------------------------------------- Takeaways tab (#takeaways-root)
+   Same layout as About the data (.ab-* classes): what to notice, conclusions, open questions. */
+#takeaways-root {
+  --st-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --ab-accent: #b9714f;
+  max-width: 1000px; margin: 0 auto; padding-bottom: 48px;
+}
+@media (prefers-color-scheme: dark) { #takeaways-root { --ab-accent: #d99a7c; } }
+#takeaways-root .st-kicker { margin: 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-secondary); }
+#takeaways-root .st-lead { font-size: 1rem; line-height: 1.6; color: var(--text-secondary); margin: 0; max-width: 64ch; }
+
+/* "What to notice" boxes on the Weather & ridership and Trip map tabs (same shape as .mb-desc) */
+.vn-desc { --vn-c: #1757ac; margin: 12px 0 14px; padding: 10px 14px; border-left: 3px solid var(--vn-c); border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--vn-c) 7%, transparent); max-width: 78ch; }
+#tab-map .vn-desc { --vn-c: #a87a3e; }
+@media (prefers-color-scheme: dark) {
+  .vn-desc { --vn-c: #519ced; }
+  #tab-map .vn-desc { --vn-c: #ffdbb6; }
+}
+.vn-desc p { margin: 0; }
+.vn-desc-q { font-size: 0.95rem; font-weight: 650; color: var(--text-primary); }
+.vn-desc-how { font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); margin-top: 3px !important; }
+.vn-desc-notice { font-size: 0.85rem; line-height: 1.5; color: var(--text-primary); margin-top: 6px !important; display: flex; gap: 8px; align-items: baseline; }
+.vn-desc-tag { flex: none; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px;
+  color: var(--vn-c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vn-c) 50%, transparent); }
