@@ -4,10 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=8506f962" />
+  <link rel="stylesheet" href="style.css?v=58f3a481" />
 </head>
 <body>
   <main class="viz-root">
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="true">Weather &amp; ridership</button>
+      <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1">Trip map</button>
+    </nav>
+
+    <div id="tab-weather" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-weather">
     <header>
       <h1 id="page-title">Capital Bikeshare daily trips vs. average temperature in D.C.</h1>
       <p class="subtitle" id="subtitle">Loading…</p>
@@ -77,8 +83,20 @@
     </section>
 
     <footer>Data: Capital Bikeshare trip records and NOAA daily weather at DCA (Reagan National Airport). Trend: Huber robust regression of daily trips on average temperature.</footer>
+    </div>
+
+    <div id="tab-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
+      <header>
+        <h1>Where rides start and end in D.C. (2025)</h1>
+        <p class="subtitle">Trip starts, returns and net flow by location · drag the timeline or press play</p>
+      </header>
+      <!-- loaded on first open; trip-map/ is a self-contained page (see trip-map/INTEGRATION.md) -->
+      <iframe id="trip-map-frame" class="trip-map-frame" title="D.C. Capital Bikeshare Trip Map, 2025"
+        data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
+    </div>
   </main>
-  <script type="module" src="app.js?v=8506f962"></script>
-  <script type="module" src="monthly.js?v=8506f962"></script>
+  <script type="module" src="app.js?v=58f3a481"></script>
+  <script src="tabs.js?v=58f3a481"></script>
+  <script type="module" src="monthly.js?v=58f3a481"></script>
 </body>
 </html>
