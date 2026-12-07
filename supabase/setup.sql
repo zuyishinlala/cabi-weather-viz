@@ -17,7 +17,11 @@ select
   started_at::date                                              as day,
   coalesce(nullif(trim(start_station_name), ''), '(No station / dockless)') as station,
   case when rideable_type = 'electric_bike' then 'electric' else 'classic' end as bike,
-  count(*)::int                                                 as trips
+  count(*)::int                                                 as trips,
+  -- ride time: only rides of 1 min – 3 h (shorter = re-docks/errors, longer = lost/unreturned bikes)
+  sum(extract(epoch from (ended_at - started_at)) / 60.0)
+    filter (where ended_at - started_at between interval '1 minute' and interval '3 hours') as ride_min_sum,
+  count(*) filter (where ended_at - started_at between interval '1 minute' and interval '3 hours')::int as ride_n
 from public.dc_records
 where started_at is not null
 group by 1, 2, 3;
@@ -41,6 +45,9 @@ returns table (
   trips          bigint,
   electric_trips bigint,
   classic_trips  bigint,
+  avg_min          double precision,  -- average ride time (minutes), all bikes
+  avg_min_electric double precision,
+  avg_min_classic  double precision,
   tavg_f       double precision,
   tmax_f       bigint,
   tmin_f       bigint,
@@ -61,12 +68,16 @@ as $$
     select to_char(d.day, 'YYYY-MM-DD') as day,
            sum(d.trips)::bigint as trips,
            sum(d.trips) filter (where d.bike = 'electric')::bigint as electric_trips,
-           sum(d.trips) filter (where d.bike = 'classic')::bigint  as classic_trips
+           sum(d.trips) filter (where d.bike = 'classic')::bigint  as classic_trips,
+           (sum(d.ride_min_sum) / nullif(sum(d.ride_n), 0))::double precision as avg_min,
+           (sum(d.ride_min_sum) filter (where d.bike = 'electric') / nullif(sum(d.ride_n) filter (where d.bike = 'electric'), 0))::double precision as avg_min_electric,
+           (sum(d.ride_min_sum) filter (where d.bike = 'classic')  / nullif(sum(d.ride_n) filter (where d.bike = 'classic'), 0))::double precision  as avg_min_classic
     from daily_station_trips d
     where p_station is null or d.station = p_station
     group by d.day
   )
-  select w.date, coalesce(a.trips, 0), coalesce(a.electric_trips, 0), coalesce(a.classic_trips, 0), w.tavg_f, w.tmax_f, w.tmin_f, w.precip_in, w.snowfall_in
+  select w.date, coalesce(a.trips, 0), coalesce(a.electric_trips, 0), coalesce(a.classic_trips, 0),
+         a.avg_min, a.avg_min_electric, a.avg_min_classic, w.tavg_f, w.tmax_f, w.tmin_f, w.precip_in, w.snowfall_in
   from dca_weather w
   cross join bounds b
   left join agg a on a.day = w.date

@@ -17,6 +17,7 @@ const state = {
   start: null,         // ISO date — first day plotted
   end: null,           // ISO date — last day plotted
   bike: "both",
+  ymetric: "trips",    // "trips" | "duration"  (what the y axis measures)
   xvar: "temp",        // "temp" | "rain"  (what the x axis shows)        // "both" | "electric" | "classic"  (what the y axis counts)
   raw: [],             // rows from Supabase for the current station
   rows: [],            // analysed rows for the current date range
@@ -53,6 +54,9 @@ async function loadRidership(station) {
       total: +r.trips,
       electric: r.electric_trips == null ? null : +r.electric_trips,
       classic: r.classic_trips == null ? null : +r.classic_trips,
+      dur: { both: r.avg_min == null ? null : +r.avg_min,
+             electric: r.avg_min_electric == null ? null : +r.avg_min_electric,
+             classic: r.avg_min_classic == null ? null : +r.avg_min_classic },
       tavg_f: r.tavg_f == null ? null : +r.tavg_f,
       precip_in: r.precip_in == null ? 0 : +r.precip_in,
       snowfall_in: r.snowfall_in == null ? 0 : +r.snowfall_in,
@@ -96,6 +100,14 @@ const BIKES = {
 };
 const pickTrips = (d, bike) => (bike === "both" ? d.total : d[bike]);
 
+const fmtMin = (v) => `${v.toFixed(1)} min`;
+const YMETRICS = {
+  trips: { label: "Trips", title: "daily trips", noun: "trips", get: pickTrips, fmt: fmtInt, signed: fmtSigned,
+           tick: d3.format("~s"), fromZero: true },
+  duration: { label: "Avg ride time", title: "average ride time", noun: "ride time", get: (d, bike) => d.dur?.[bike] ?? null,
+              fmt: fmtMin, signed: (v) => `${v >= 0 ? "+" : "−"}${fmtMin(Math.abs(v))}`, tick: (v) => `${v} min`, fromZero: false },
+};
+
 const XVARS = {
   temp: { get: (d) => d.tavg_f, title: "Average daily temperature (°F)", tick: (v) => `${v}°`,
           at: (v) => `${v.toFixed(1)}°F`, unit: "+1 °F", noun: "temperature" },
@@ -103,9 +115,10 @@ const XVARS = {
           at: (v) => `${v.toFixed(2)} in rain`, unit: "+1 in of rain", noun: "rainfall" },
 };
 
-function analyse(raw, start, end, bike = "both", xvar = "temp") {
+// Note: `trips` holds the y value — trip count or average ride time, per `ymetric`.
+function analyse(raw, start, end, bike = "both", xvar = "temp", ymetric = "trips") {
   const rows = raw
-    .map((d) => ({ ...d, trips: pickTrips(d, bike), xv: XVARS[xvar].get(d) }))
+    .map((d) => ({ ...d, trips: YMETRICS[ymetric].get(d, bike), xv: XVARS[xvar].get(d) }))
     .filter((d) => d.xv != null && d.trips != null && (!start || d.day >= start) && (!end || d.day <= end));
   if (rows.length < 3) return { rows, model: null, sd: 0 };
   const model = huberFit(rows.map((d) => d.xv), rows.map((d) => d.trips));
@@ -147,17 +160,20 @@ function renderChart() {
   if (host.clientWidth === 0) return; // tab hidden; drawn when the tab is shown (resize event)
 
   const W = host.clientWidth, H = host.clientHeight;
-  const m = { top: 16, right: 24, bottom: 48, left: 44 };
+  const m = { top: 16, right: 24, bottom: 48, left: state.ymetric === "duration" ? 56 : 44 };
   const svg = d3.select(host).append("svg").attr("width", W).attr("height", H)
     .attr("role", "img")
-    .attr("aria-label", `Scatter plot of daily trips versus ${XVARS[state.xvar].noun}, ${rows.length} days`);
+    .attr("aria-label", `Scatter plot of ${YMETRICS[state.ymetric].title} versus ${XVARS[state.xvar].noun}, ${rows.length} days`);
 
   const xv = XVARS[state.xvar];
   const rain = state.xvar === "rain";
   // rain is heavily skewed toward 0, so a square-root scale spreads the wet days out
   const x = (rain ? d3.scaleSqrt().domain([0, d3.max(rows, (d) => d.xv) || 1]) : d3.scaleLinear().domain(d3.extent(rows, (d) => d.xv)))
     .nice().range([m.left, W - m.right]);
-  const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.trips) * 1.05]).nice().range([H - m.bottom, m.top]);
+  const ym = YMETRICS[state.ymetric];
+  const [yLo, yHi] = d3.extent(rows, (d) => d.trips);
+  const y = d3.scaleLinear().domain(ym.fromZero ? [0, yHi * 1.05] : [Math.max(0, yLo - (yHi - yLo) * 0.08), yHi + (yHi - yLo) * 0.08])
+    .nice().range([H - m.bottom, m.top]);
   const pMax = Math.max(0.1, d3.max(rows, (d) => d.precip_in));
   const ramp = d3.scaleSequentialSqrt([0, pMax], d3.interpolateRgb(css("--ramp-lo"), css("--ramp-hi")));
   // when rain is already on the x axis, colouring by rain again adds nothing
@@ -171,7 +187,7 @@ function renderChart() {
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`)
     .call(d3.axisBottom(x).ticks(8).tickFormat(xv.tick));
   svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`)
-    .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format("~s")));
+    .call(d3.axisLeft(y).ticks(6).tickFormat(ym.tick));
 
   // trend
   const [x0, x1] = x.domain();
@@ -250,10 +266,12 @@ function renderChart() {
     setBg(d.event);
     tip.innerHTML = `
       <div class="tt-title">${fmtLong(d.date)}</div>
-      <div class="row"><span>${state.bike === "both" ? "Trips" : `${BIKES[state.bike].label} trips`}</span><span>${fmtInt(d.trips)}</span></div>
-      ${state.bike === "both" && d.electric != null ? `<div class="row"><span>· E-bike / classic</span><span>${fmtInt(d.electric)} / ${fmtInt(d.classic)}</span></div>` : ""}
-      <div class="row"><span>Expected at ${XVARS[state.xvar].at(d.xv)}</span><span>${fmtInt(d.expected)}</span></div>
-      <div class="row"><span>Difference</span><span>${fmtSigned(d.residual)}</span></div>
+      <div class="row"><span>${state.bike === "both" ? ym.label : `${BIKES[state.bike].label} ${ym.label.toLowerCase()}`}</span><span>${ym.fmt(d.trips)}</span></div>
+      ${state.bike === "both" && d.electric != null ? (state.ymetric === "trips"
+        ? `<div class="row"><span>· E-bike / classic</span><span>${fmtInt(d.electric)} / ${fmtInt(d.classic)}</span></div>`
+        : d.dur?.electric != null ? `<div class="row"><span>· E-bike / classic</span><span>${d.dur.electric.toFixed(1)} / ${d.dur.classic?.toFixed(1) ?? "–"} min</span></div>` : "") : ""}
+      <div class="row"><span>Expected at ${XVARS[state.xvar].at(d.xv)}</span><span>${ym.fmt(d.expected)}</span></div>
+      <div class="row"><span>Difference</span><span>${ym.signed(d.residual)}</span></div>
       <div class="row"><span>Precipitation</span><span>${d.precip_in.toFixed(2)} in</span></div>
       ${d.snowfall_in > 0 ? `<div class="row"><span>Snowfall</span><span>${d.snowfall_in.toFixed(1)} in</span></div>` : ""}
       ${d.tmax_f != null ? `<div class="row"><span>High / low</span><span>${d.tmax_f}° / ${d.tmin_f}°</span></div>` : ""}
@@ -275,14 +293,19 @@ function renderTiles() {
   const outs = rows.filter((d) => d.isOutlier);
   const tiles = [
     ["Days analysed", fmtInt(rows.length)],
-    ["Average trips per day", rows.length ? fmtInt(d3.mean(rows, (d) => d.trips)) : "–"],
-    [`Change in trips per ${XVARS[state.xvar].unit}`, model ? (Math.abs(model.slope) >= 100 ? fmtSigned(model.slope) : `${model.slope >= 0 ? "+" : "−"}${Math.abs(model.slope).toFixed(1)}`) : "–"],
+    state.ymetric === "trips"
+      ? ["Average trips per day", rows.length ? fmtInt(d3.mean(rows, (d) => d.trips)) : "–"]
+      : ["Average ride time", rows.length ? fmtMin(d3.mean(rows, (d) => d.trips)) : "–"],
+    state.ymetric === "trips"
+      ? [`Change in trips per ${XVARS[state.xvar].unit}`, model ? (Math.abs(model.slope) >= 100 ? fmtSigned(model.slope) : `${model.slope >= 0 ? "+" : "−"}${Math.abs(model.slope).toFixed(1)}`) : "–"]
+      : [`Change in ride time per ${XVARS[state.xvar].unit}`, model ? `${model.slope >= 0 ? "+" : "−"}${Math.abs(model.slope).toFixed(2)} min` : "–"],
     ["Outlier days", `${outs.length} (${outs.filter((d) => d.residual > 0).length} high · ${outs.filter((d) => d.residual < 0).length} low)`],
   ];
   $("tiles").innerHTML = tiles.map(([l, v]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
 }
 
 function renderTable() {
+  const ym = YMETRICS[state.ymetric];
   const rows = state.showAll ? state.rows : state.rows.filter((d) => d.isOutlier);
   $("table-title").textContent = state.showAll ? `All days (${rows.length})` : `Outlier days (${rows.length})`;
   const sorted = state.showAll ? rows : [...rows].sort((a, b) => a.residual - b.residual);
@@ -290,8 +313,8 @@ function renderTable() {
     <tr data-day="${d.day}" class="${d.isOutlier ? "is-outlier" : ""} ${d.day === state.focus ? "is-focus" : ""}">
       <td>${fmtLong(d.date)}${d.event ? ` ${d.event.icon}` : ""}</td><td class="num">${d.tavg_f == null ? "–" : d.tavg_f.toFixed(1)}</td>
       <td class="num">${d.precip_in.toFixed(2)}</td><td class="num">${d.snowfall_in.toFixed(1)}</td>
-      <td class="num">${fmtInt(d.trips)}</td><td class="num">${fmtInt(d.expected)}</td>
-      <td class="num">${fmtSigned(d.residual)}</td>
+      <td class="num">${ym.fmt(d.trips)}</td><td class="num">${ym.fmt(d.expected)}</td>
+      <td class="num">${ym.signed(d.residual)}</td>
     </tr>`).join("") || `<tr><td colspan="7">No rows.</td></tr>`;
 }
 
@@ -304,8 +327,10 @@ function renderChips() {
 function renderAll() {
   const span = state.start && state.end ? `${fmtLong(parseISO(state.start))} – ${fmtLong(parseISO(state.end))}` : "";
   const xn = XVARS[state.xvar].noun;
-  $("page-title").textContent = `Capital Bikeshare daily trips vs. ${state.xvar === "temp" ? "average temperature" : "rainfall"} in D.C.`;
-  $("trend-label").textContent = `Expected trips for that ${xn} (robust fit)`;
+  const ym = YMETRICS[state.ymetric];
+  $("th-y").textContent = ym.label;
+  $("page-title").textContent = `Capital Bikeshare ${ym.title} vs. ${state.xvar === "temp" ? "average temperature" : "rainfall"} in D.C.`;
+  $("trend-label").textContent = `Expected ${ym.noun} for that ${xn} (robust fit)`;
   $("subtitle").textContent = `All stations · ${BIKES[state.bike].label} · ${span} · each dot is one day`;
   renderChips(); renderTiles(); renderChart(); renderTable();
 }
@@ -332,7 +357,7 @@ function setRange(start, end) {
 }
 
 function recompute() {
-  const { rows, model } = analyse(state.raw, state.start, state.end, state.bike, state.xvar);
+  const { rows, model } = analyse(state.raw, state.start, state.end, state.bike, state.xvar, state.ymetric);
   if (model) tagEvents(rows);
   state.rows = rows; state.model = model;
 }
@@ -344,11 +369,14 @@ async function setStation(station) {
     state.station = station;
     initRange(state.raw);
     const hasBikeType = state.raw.some((d) => d.electric != null);
+    const hasDuration = state.raw.some((d) => d.dur?.both != null);
+    $("ymetric").querySelector('option[value="duration"]').disabled = !hasDuration;
+    if (!hasDuration) { state.ymetric = "trips"; $("ymetric").value = "trips"; }
     $("bike").disabled = !hasBikeType;
     if (!hasBikeType) state.bike = "both";
     recompute();
     msg(!state.rows.length ? "No days with both trips and weather for this selection."
-      : !hasBikeType ? "Bike-type filter needs the updated supabase/setup.sql — re-run it in the Supabase SQL Editor." : "");
+      : !hasBikeType || !hasDuration ? "Bike-type and ride-time options need the updated supabase/setup.sql — re-run it in the Supabase SQL Editor." : "");
     renderAll();
   } catch (e) {
     console.error(e);
@@ -365,6 +393,10 @@ function setFocus(day) {
 // ---------------------------------------------------------------- Wire up
 $("range-form").addEventListener("change", () => setRange($("start").value || $("start").min, $("end").value || $("end").max));
 $("range-reset").addEventListener("click", () => { state.start = state.end = null; initRange(state.raw); setRange(state.start, state.end); });
+$("ymetric").addEventListener("change", (e) => {
+  state.ymetric = e.target.value;
+  recompute(); renderAll();
+});
 $("xvar").addEventListener("change", (e) => {
   state.xvar = e.target.value;
   recompute(); renderAll();

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=12076f73" />
+  <link rel="stylesheet" href="style.css?v=3f15b4ba" />
 </head>
 <body>
   <main class="viz-root">
@@ -48,8 +48,12 @@
       </div>
       <div class="chart-row">
         <div class="y-control">
-          <label for="bike">Trips per day</label>
-          <select id="bike">
+          <label for="ymetric">Y axis</label>
+          <select id="ymetric" aria-label="Y axis measure">
+            <option value="trips">Trips per day</option>
+            <option value="duration">Avg ride time (min)</option>
+          </select>
+          <select id="bike" aria-label="Bike type">
             <option value="both">Both</option>
             <option value="electric">E-bike</option>
             <option value="classic">Classic bike</option>
@@ -76,7 +80,7 @@
         <table id="table">
           <thead><tr>
             <th>Date</th><th class="num">Avg temp (°F)</th><th class="num">Precip (in)</th><th class="num">Snow (in)</th>
-            <th class="num">Trips</th><th class="num">Expected</th><th class="num">Difference</th>
+            <th class="num" id="th-y">Trips</th><th class="num">Expected</th><th class="num">Difference</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -104,8 +108,8 @@
         data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
     </div>
   </main>
-  <script type="module" src="app.js?v=12076f73"></script>
-  <script src="tabs.js?v=12076f73"></script>
-  <script type="module" src="monthly.js?v=12076f73"></script>
+  <script type="module" src="app.js?v=3f15b4ba"></script>
+  <script src="tabs.js?v=3f15b4ba"></script>
+  <script type="module" src="monthly.js?v=3f15b4ba"></script>
 </body>
 </html>
