@@ -4,13 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=4906d4ff" />
+  <link rel="stylesheet" href="style.css?v=12076f73" />
 </head>
 <body>
   <main class="viz-root">
     <nav class="tabs" role="tablist" aria-label="Views">
-      <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="true">Weather &amp; ridership</button>
-      <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1">Trip map</button>
+      <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="true" data-hash="">Weather &amp; ridership</button>
+      <button type="button" role="tab" id="tab-btn-monthly" aria-controls="tab-monthly" aria-selected="false" tabindex="-1" data-hash="monthly">E-bike vs. classic</button>
+      <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1" data-hash="map">Trip map</button>
     </nav>
 
     <div id="tab-weather" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-weather">
@@ -85,6 +86,14 @@
     <footer>Data: Capital Bikeshare trip records and NOAA daily weather at DCA (Reagan National Airport). Trend: Huber robust regression of daily trips on average temperature.</footer>
     </div>
 
+    <div id="tab-monthly" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-monthly" hidden>
+      <header>
+        <h1>E-bike vs. classic bike, month by month (2025)</h1>
+        <p class="subtitle">Average daily trips per month · click a month for details</p>
+      </header>
+      <div id="monthly-mount"><!-- monthly.js mounts its chart card here --></div>
+    </div>
+
     <div id="tab-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
       <header>
         <h1>Where rides start and end in D.C. (2025)</h1>
@@ -95,8 +104,8 @@
         data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
     </div>
   </main>
-  <script type="module" src="app.js?v=4906d4ff"></script>
-  <script src="tabs.js?v=4906d4ff"></script>
-  <script type="module" src="monthly.js?v=4906d4ff"></script>
+  <script type="module" src="app.js?v=12076f73"></script>
+  <script src="tabs.js?v=12076f73"></script>
+  <script type="module" src="monthly.js?v=12076f73"></script>
 </body>
 </html>

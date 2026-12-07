@@ -144,6 +144,7 @@ function renderChart() {
   $("tooltip").hidden = true; // re-shown below if a day is pinned
   const { rows, model } = state;
   if (!rows.length || !model) return;
+  if (host.clientWidth === 0) return; // tab hidden; drawn when the tab is shown (resize event)
 
   const W = host.clientWidth, H = host.clientHeight;
   const m = { top: 16, right: 24, bottom: 48, left: 44 };

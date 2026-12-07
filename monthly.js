@@ -56,9 +56,11 @@ card.innerHTML = `
   <p class="mb-selnote" id="mb-selnote" hidden></p>
   <div class="mb-insights" id="mb-insights"></div>`;
 
+const mount = document.getElementById("monthly-mount"); // its own tab in index.html
 const tableCard = document.getElementById("table")?.closest(".card");
 const footer = document.querySelector(".viz-root > footer");
-if (tableCard) tableCard.after(card);
+if (mount) mount.appendChild(card);
+else if (tableCard) tableCard.after(card);
 else if (footer) footer.before(card);
 else document.querySelector(".viz-root")?.appendChild(card);
 
@@ -152,7 +154,8 @@ const m = { top: 36, right: 72, bottom: 36, left: 64 };
 function build(intro = false) {
   const host = $("mb-chart");
   host.innerHTML = "";
-  if (!rows.length) return;
+  // Skip while the chart's tab is hidden (zero size); showing the tab triggers a resize → build.
+  if (!rows.length || host.clientWidth === 0) { svg = null; return; }
   const W = host.clientWidth, H = host.clientHeight;
   plotRight = W - m.right;
 
