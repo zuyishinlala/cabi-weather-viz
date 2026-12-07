@@ -201,7 +201,12 @@ const MAP_CSS = `
   [fill="#cd7335"]{fill:#d9a86a} [stroke="#cd7335"]{stroke:#d9a86a}
   .rank-bar i, .flow-key.outflow{background:#d9a86a!important}
   .station-count{color:#a87a3e!important;border-top-color:#d9a86a!important}
+  /* "over time" bars follow the map: starts cream, returns purple */
+  rect.timeline-bar[fill="rgb(102, 80, 209)"]{fill:#d9a86a} rect.timeline-bar[fill="rgb(35, 139, 145)"]{fill:#6650d1}
+  .timeline-key.starts{background:#d9a86a!important} .timeline-key.returns{background:#6650d1!important}
   @media (prefers-color-scheme: dark){
+    rect.timeline-bar[fill="rgb(102, 80, 209)"]{fill:#3e1900} rect.timeline-bar[fill="rgb(35, 139, 145)"]{fill:#a993ff}
+    .timeline-key.starts{background:#3e1900!important} .timeline-key.returns{background:#a993ff!important}
     [fill="#cd7335"]{fill:#ffdbb6} [stroke="#cd7335"]{stroke:#ffdbb6}
     .rank-bar i, .flow-key.outflow{background:#ffdbb6!important;filter:hue-rotate(-180deg) invert(1)}
     .station-count{color:#451200!important;border-top-color:#451200!important}
