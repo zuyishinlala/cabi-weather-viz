@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=599d9a99" />
-  <link rel="stylesheet" href="story.css?v=599d9a99" />
-  <link rel="stylesheet" href="theme.css?v=599d9a99" />
+  <link rel="stylesheet" href="style.css?v=49559cdc" />
+  <link rel="stylesheet" href="story.css?v=49559cdc" />
+  <link rel="stylesheet" href="theme.css?v=49559cdc" />
 </head>
 <body>
   <main class="viz-root">
@@ -16,6 +16,7 @@
       <button type="button" role="tab" id="tab-btn-monthly" aria-controls="tab-monthly" aria-selected="false" tabindex="-1" data-hash="monthly">E-bike vs. classic</button>
       <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1" data-hash="map">Trip map</button>
       <button type="button" role="tab" id="tab-btn-about" aria-controls="tab-about" aria-selected="false" tabindex="-1" data-hash="about">About the data</button>
+      <button type="button" role="tab" id="tab-btn-takeaways" aria-controls="tab-takeaways" aria-selected="false" tabindex="-1" data-hash="takeaways">Takeaways</button>
     </nav>
 
     <div id="tab-story" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-story">
@@ -27,6 +28,11 @@
       <h1 id="page-title">Capital Bikeshare daily trips vs. average temperature in D.C.</h1>
       <p class="subtitle" id="subtitle">Loading…</p>
     </header>
+    <div class="vn-desc">
+      <p class="vn-desc-q">Do people ride more on warm days, and less when it rains?</p>
+      <p class="vn-desc-how">Each dot is one day: average temperature across, trips per day up, darker blue for more rain. Orange diamonds are outlier days, more than 1.96 SD from the dashed trend line. Set the x-axis to Rain to compare wet and dry days.</p>
+      <p class="vn-desc-notice"><span class="vn-desc-tag">Notice</span><span>Dots climb with temperature, about 63 more trips a day for each 1°F. Days with more than 0.10 in of rain average 14% fewer trips than dry days, and many outlier days are holidays or festivals.</span></p>
+    </div>
 
     <form id="range-form" class="controls" onsubmit="return false">
       <label class="date-field">Start date
@@ -111,6 +117,11 @@
         <h1>Where rides start and end in D.C. (2025)</h1>
         <p class="subtitle">Trip starts, returns and net flow by location · drag the timeline or press play</p>
       </header>
+      <div class="vn-desc">
+        <p class="vn-desc-q">Which stations send out more bikes than they get back?</p>
+        <p class="vn-desc-how">Each circle is a station. Cream circles have more starts than returns, purple circles more returns; circle size is the net number of trips. The bars below show citywide starts and returns.</p>
+        <p class="vn-desc-notice"><span class="vn-desc-tag">Notice</span><span>Citywide, starts and returns nearly balance (168,561 and 168,550 in July), so the gaps are between stations. Trips show the gap, not how many bikes or empty docks a station had.</span></p>
+      </div>
       <!-- loaded on first open; trip-map/ is a self-contained page (see trip-map/INTEGRATION.md) -->
       <iframe id="trip-map-frame" class="trip-map-frame" title="D.C. Capital Bikeshare Trip Map, 2025"
         data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
@@ -122,7 +133,7 @@
           <h1>Where the numbers come from, and what they can’t tell you</h1>
           <p class="st-lead">A 30% sample of 2025 Capital Bikeshare trips in D.C., joined to daily weather at Reagan National Airport.</p>
           <nav class="ab-toc" aria-label="On this page">
-            <a href="#ab-source">1 · Source</a><a href="#ab-why">2 · Why it matters</a><a href="#ab-clean">3 · Cleaning</a><a href="#ab-conclude">4 · Findings</a><a href="#ab-limits">5 · Limitations</a>
+            <a href="#ab-source">1 · Source</a><a href="#ab-why">2 · Why it matters</a><a href="#ab-clean">3 · Cleaning</a><a href="#ab-limits">4 · Limitations</a>
           </nav>
         </header>
 
@@ -185,30 +196,19 @@
               <div><dt>Temperature band</dt><dd>Days whose average temperature at DCA falls in that range.</dd></div>
               <div><dt>E-bike share</dt><dd>E-bike trips ÷ all trips. A share, not a count.</dd></div>
               <div><dt>Busy month</dt><dd>More than 4,966 trips a day (10% above the 4,514 average).</dd></div>
-              <div><dt>Unusual day</dt><dd>More than 1.96 SD from the scatter plot’s trend line.</dd></div>
+              <div><dt>Outlier day</dt><dd>More than 1.96 SD from the scatter plot’s trend line.</dd></div>
             </dl>
 
             <h3 class="ab-sub-h">Dates we checked</h3>
             <ul class="ab-events">
               <li><b>Mar 29</b> · busiest day (8,601 trips), a Saturday of the Cherry Blossom Festival. <a href="https://www.nbcwashington.com/entertainment/the-scene/cherry-blossoms-dc/cherry-blossom-festival-key-dates-13-top-events-and-when-to-expect-peak-bloom/3847325/" target="_blank" rel="noopener">Festival dates ↗</a></li>
-              <li><b>Nov 27, Dec 24–25</b> · Thanksgiving and Christmas, among the unusual days. <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" target="_blank" rel="noopener">Federal holidays ↗</a></li>
+              <li><b>Nov 27, Dec 24–25</b> · Thanksgiving and Christmas, among the outlier days. <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" target="_blank" rel="noopener">Federal holidays ↗</a></li>
             </ul>
           </div>
         </section>
 
-        <section class="ab-row" id="ab-conclude">
-          <div class="ab-head"><p class="ab-n">04</p><h2>What we found</h2></div>
-          <div class="ab-body">
-            <ol class="ab-conclude">
-              <li><b>Rain</b> · Days with more than 0.10 in averaged 14% fewer trips than dry days.</li>
-              <li><b>E-bikes</b> · 72.3% of trips below 40°F, 60.3% at 70–80°F. An observed share that may reflect the season.</li>
-              <li><b>Busy periods</b> · March to October; the busiest day was Saturday, March 29. Staffing reviews should include weekends.</li>
-            </ol>
-          </div>
-        </section>
-
         <section class="ab-row" id="ab-limits">
-          <div class="ab-head"><p class="ab-n">05</p><h2>What this data can’t tell us</h2></div>
+          <div class="ab-head"><p class="ab-n">04</p><h2>What this data can’t tell us</h2></div>
           <div class="ab-body">
             <ul class="ab-limits-list">
               <li><b>A sample</b> · 30% of trips, not total ridership.</li>
@@ -222,10 +222,57 @@
         </section>
       </div>
     </div>
+    <div id="tab-takeaways" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-takeaways" hidden>
+      <div id="takeaways-root">
+        <header class="ab-hero">
+          <p class="st-kicker">Takeaways</p>
+          <h1>What the data shows, and what it can’t decide</h1>
+          <p class="st-lead">What to look for in each view, what we conclude, and the questions 2025 trip records can’t answer.</p>
+          <nav class="ab-toc" aria-label="On this page">
+            <a href="#tk-notice">1 · What to notice</a><a href="#tk-conclude">2 · Conclusions</a><a href="#tk-open">3 · Open questions</a>
+          </nav>
+        </header>
+
+        <section class="ab-row" id="tk-notice">
+          <div class="ab-head"><p class="ab-n">01</p><h2>What to notice in each view</h2></div>
+          <div class="ab-body">
+            <ul class="ab-limits-list tk-views">
+              <li><b>Weather &amp; ridership</b> · Dots rise from left to right: warmer days have more trips. Set the x-axis to Rain to compare wet and dry days. Orange diamonds are outlier days, many of them holidays or festivals.</li>
+              <li><b>E-bike vs. classic</b> · E-bikes carry more trips than classic bikes in every month. Their share is highest below 40°F (72.3%), when total trips are lowest.</li>
+              <li><b>Trip map</b> · Cream circles start more trips than they receive; purple circles receive more. Citywide starts and returns are almost equal, so the gaps are between stations.</li>
+              <li><b>Busy months</b> · In the monthly bars, every month from March to October averages more than 4,966 trips a day. The busiest single day was Saturday, March 29, during the Cherry Blossom Festival.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ab-row" id="tk-conclude">
+          <div class="ab-head"><p class="ab-n">02</p><h2>Conclusions</h2></div>
+          <div class="ab-body">
+            <ol class="ab-conclude">
+              <li><b>Rain</b> · Days with more than 0.10 in averaged 14% fewer trips than dry days. This is a comparison, not a measured effect of rain.</li>
+              <li><b>E-bikes</b> · 72.3% of trips below 40°F, 60.3% at 70–80°F. An observed share that may reflect the season.</li>
+              <li><b>Busy periods</b> · March to October, weekends included. A staffing review should cover that whole period, not only July.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="ab-row" id="tk-open">
+          <div class="ab-head"><p class="ab-n">03</p><h2>Questions this data can’t answer</h2></div>
+          <div class="ab-body">
+            <ul class="ab-limits-list">
+              <li><b>Which station needs a crew?</b> · Trips don’t show when a station ran out of bikes or docks.</li>
+              <li><b>How many bikes to move?</b> · That needs inventory, moving costs and staff hours.</li>
+              <li><b>Did it rain on my commute?</b> · We have one daily total from one airport station.</li>
+              <li><b>What will happen next year?</b> · This is a 2025 review, not a forecast.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
-  <script type="module" src="app.js?v=599d9a99"></script>
-  <script src="tabs.js?v=599d9a99"></script>
-  <script type="module" src="monthly.js?v=599d9a99"></script>
-  <script type="module" src="story.js?v=599d9a99"></script>
+  <script type="module" src="app.js?v=49559cdc"></script>
+  <script src="tabs.js?v=49559cdc"></script>
+  <script type="module" src="monthly.js?v=49559cdc"></script>
+  <script type="module" src="story.js?v=49559cdc"></script>
 </body>
 </html>
