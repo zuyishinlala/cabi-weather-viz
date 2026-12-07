@@ -138,8 +138,8 @@
     document.querySelectorAll('button[data-metric]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.metric===state.metric));
     document.querySelector('[data-view="heat"]').disabled=false;
     $('net-legend-note').innerHTML = state.view==='heat'
-      ? 'Purple glow = net inflow, orange glow = net outflow.<br>Stronger glow = larger net trips.'
-      : 'Circle area = absolute net trips.<br>Dashed circles: off-station areas.';
+      ? 'Stronger glow = more net trips.'
+      : 'Circle size = net trips<br>Dashed = off-station area';
     $('station-view-label').textContent=net?'Locations':'Stations';
     $('metric-explanation').textContent=text.explanation;
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode));
@@ -512,7 +512,16 @@
     $('play').addEventListener('click',play);
     $('reset-map').addEventListener('click',resetMap);
     $('download').addEventListener('click',exportPeriod);
-    $('close-detail').addEventListener('click',() => { state.selected=null; map.closePopup(); renderStats(); drawSelectedRing(); });
+    const clearSelection = () => { if (state.selected === null && !map?._popup?.isOpen()) return; state.selected=null; map.closePopup(); renderStats(); drawSelectedRing(); };
+    $('close-detail').addEventListener('click', clearSelection);
+    // The station popup and "Selected location" panel close on any click outside them (or Esc),
+    // not only via ×. Clicks on markers, the station list, the panel itself and the controls
+    // (time, bike type, view) keep the selection so its history can be followed over time.
+    document.addEventListener('click', e => {
+      if (!map || !e.target.isConnected || e.target.closest('.leaflet-interactive, .leaflet-popup, .leaflet-control, .station-row, #station-detail, .timeline-panel, .toolbar, .metric-toolbar, button, input, a')) return;
+      clearSelection();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && map) clearSelection(); });
     document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
     resizeObserver = new ResizeObserver(() => { renderTimeline(); if(state.data)renderDetail(); if (map) map.invalidateSize({pan:false}); });
     resizeObserver.observe($('timeline-chart'));

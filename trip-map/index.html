@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="vendor/leaflet.css?v=a783710282">
   <link rel="stylesheet" href="styles/map.css?v=5af58c988f">
   <link rel="stylesheet" href="styles/timeline.css?v=dd33cec28b">
-  <link rel="stylesheet" href="styles/flows.css?v=c2d80670ba">
+  <link rel="stylesheet" href="styles/flows.css?v=db4b30cad1">
   <link rel="stylesheet" href="styles/module.css?v=58227483ae">
   <script src="vendor/d3.min.js?v=f2094bbf61" defer></script>
   <script src="vendor/leaflet.js?v=db49d009c8" defer></script>
   <script src="vendor/leaflet-heat.js?v=eb952aae58" defer></script>
   <script src="flow-model.js?v=08370ebf8c" defer></script>
-  <script src="trip-map.js?v=dc2f1bcfde" defer></script>
+  <script src="trip-map.js?v=84c8f5e41f" defer></script>
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -56,7 +56,7 @@
         <div id="map-caption" class="map-caption">D.C. trip origins · 30% monthly sample</div>
         <div id="map-loading" class="map-loading" role="status"><span class="loader"></span>Loading GitHub project records…</div>
         <div id="tile-status" class="tile-status" hidden>Basemap unavailable. Trip locations are still shown.</div>
-        <div class="map-legend"><div class="legend-top"><span id="legend-title">Trip-start concentration</span><svg class="icon"><use href="#info-icon"/></svg></div><div id="heat-legend"><div class="color-ramp"></div><div class="legend-ends"><span>Lower</span><span>Higher</span></div></div><div id="circle-legend" hidden><span class="sample-circles"><i></i><i></i><i></i></span><span id="circle-legend-label">Circle area = trip starts</span></div><div id="net-legend" hidden><div class="flow-legend-item"><i class="flow-key outflow"></i>More starts · net outflow</div><div class="flow-legend-item"><i class="flow-key inflow"></i>More returns · net inflow</div><p id="net-legend-note">Circle area = absolute net trips.<br>Dashed circles: off-station areas.</p></div></div>
+        <div class="map-legend"><div class="legend-top"><span id="legend-title">Trip-start concentration</span><svg class="icon"><use href="#info-icon"/></svg></div><div id="heat-legend"><div class="color-ramp"></div><div class="legend-ends"><span>Lower</span><span>Higher</span></div></div><div id="circle-legend" hidden><span class="sample-circles"><i></i><i></i><i></i></span><span id="circle-legend-label">Circle area = trip starts</span></div><div id="net-legend" hidden><div class="flow-legend-item"><i class="flow-key outflow"></i>Net outflow (more starts)</div><div class="flow-legend-item"><i class="flow-key inflow"></i>Net inflow (more returns)</div><p id="net-legend-note">Circle size = net trips<br>Dashed = off-station area</p></div></div>
       </div>
       <aside class="insights" aria-label="Trip statistics and popular stations">
         <div class="period-heading"><span class="eyebrow">IN THIS PERIOD</span><span id="period-badge" class="period-badge">Month</span></div>

@@ -141,6 +141,7 @@ const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getP
 function renderChart() {
   const host = $("chart");
   host.innerHTML = "";
+  $("tooltip").hidden = true; // re-shown below if a day is pinned
   const { rows, model } = state;
   if (!rows.length || !model) return;
 
@@ -234,6 +235,7 @@ function renderChart() {
       const [mx, my] = d3.pointer(ev);
       const i = delaunay.find(mx, my);
       if (i != null && Math.hypot(pts[i][0] - mx, pts[i][1] - my) <= 30) setFocus(rows[i].day);
+      else clearFocus(); // empty part of the plot
     });
 
   function setBg(ev) {
@@ -375,6 +377,16 @@ $("chips").addEventListener("click", (e) => {
   const which = e.target.dataset?.clear;
   if (which === "focus") { state.focus = null; renderAll(); }
 });
+// A pinned day's info box closes on any click outside it (or Esc), not only via the chip's ×.
+function clearFocus() { if (state.focus) { state.focus = null; renderAll(); } }
+document.addEventListener("click", (e) => {
+  // clicks that re-render (a dot, a table row) detach their target: those were inside, not outside
+  if (!e.target.isConnected) return;
+  // the plot handles its own clicks; table rows pin a day; form controls shouldn't unpin
+  if (e.target.closest("#chart, tr[data-day], #chips, select, input, label")) return;
+  clearFocus();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") clearFocus(); });
 $("table").addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-day]");
   if (tr) { setFocus(tr.dataset.day); $("chart").scrollIntoView({ behavior: "smooth", block: "center" }); }

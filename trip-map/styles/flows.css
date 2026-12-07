@@ -16,3 +16,11 @@ body[data-metric=net] .timeline-chart-wrap,body[data-metric=net] .timeline-chart
 
 /* Net flow only: the Starts / Returns / Net flow switch is hidden */
 .metric-switch[hidden]{display:none}
+
+/* Compact net-flow legend (overrides the wider defaults at every breakpoint) */
+body[data-metric=net] .map-legend{width:auto;max-width:200px;padding:8px 10px 7px;left:14px;bottom:14px}
+body[data-metric=net] .map-legend .legend-top{font-size:11px;margin-bottom:5px}
+body[data-metric=net] .map-legend .legend-top .icon{width:11px;height:11px}
+body[data-metric=net] .flow-legend-item{font-size:11px;line-height:1.55;gap:6px}
+body[data-metric=net] .flow-key{width:9px;height:9px}
+body[data-metric=net] #net-legend p{font-size:10px;line-height:1.4;margin-top:6px;padding-top:5px}
