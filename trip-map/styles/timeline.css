@@ -86,6 +86,7 @@
   background: var(--purple);
   transform: translateX(-.5px);
   pointer-events: none;
+  transition: left .25s cubic-bezier(.65, 0, .35, 1);
 }
 .timeline-panel #time-slider {
   display: block;

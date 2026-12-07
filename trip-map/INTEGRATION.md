@@ -53,6 +53,7 @@ No API key, Supabase connection, npm build or server-side application is require
 | `data/trips-2025.json` | Yes | `{schema:1, year:2025, days, locations, rows, meta}` |
 | `data/returns-2025.json` | Yes | Same schema, with aligned/extended location list and return events |
 | `data/weather-2025.json` | Optional | Date-keyed objects with `tavg_f`, `precip_in`, `snowfall_in`; missing weather hides its summary |
+| `data/dc-boundary.json` | Optional | GeoJSON Feature: D.C. outline from DC Open Data (Washington DC Administrative Boundary), simplified to ~9 m. Used only to outline D.C. and dim the area outside it; missing file skips the highlight |
 | `data/audit.json` | Documentation | Start-source provenance and reconciliation |
 | `data/returns-audit.json` | Documentation | Return dates, coordinate coverage and cohort checks |
 

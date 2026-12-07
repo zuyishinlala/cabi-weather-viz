@@ -30,6 +30,7 @@
   };
   const number = value => state.metric === 'net' ? signedFmt.format(value) : fmt.format(value);
   const locationName = s => s.kind === 'offstation' ? 'Off-station area' : s.name;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const flowColor = value => state.metric === 'net' && value < 0 ? '#cd7335' : '#6650d1';
   let map, boundary, heat, markers, selectedRing, tiles, playback;
   let resizeObserver;
@@ -68,7 +69,22 @@
     return totals;
   }
 
-  function initMap() {
+  // Dim everything outside D.C. and outline the District, so the city stands out.
+  // Boundary: DC Open Data "Washington DC Administrative Boundary", simplified (data/dc-boundary.json).
+  // Drawn in its own pane between the base tiles (200) and the data layers (400).
+  function addDCHighlight(feature) {
+    if (!feature?.geometry) return;
+    map.createPane('dc-mask').style.zIndex = 350;
+    map.getPane('dc-mask').style.pointerEvents = 'none';
+    const polys = feature.geometry.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+    const toLatLng = ring => ring.map(([lng, lat]) => [lat, lng]);
+    const holes = polys.map(poly => toLatLng(poly[0]));
+    const world = [[85, -180], [85, 180], [-85, 180], [-85, -180]];
+    L.polygon([world, ...holes], { pane: 'dc-mask', stroke: false, fillColor: '#1c1b2e', fillOpacity: .34, interactive: false }).addTo(map);
+    L.polygon(holes, { pane: 'dc-mask', color: '#5b48d6', weight: 2, opacity: .85, fill: false, interactive: false }).addTo(map);
+  }
+
+  function initMap(dcBoundary) {
     map = L.map('map', { zoomControl: false, attributionControl: true, minZoom: 11, maxZoom: 17, zoomSnap: .25, zoomDelta: .5, scrollWheelZoom: false,
       maxBounds: [[38.65,-77.3],[39.1,-76.7]], maxBoundsViscosity: .8 });
     L.control.zoom({ position: 'topright' }).addTo(map);
@@ -84,6 +100,7 @@
     // project's dc_records table. No external boundary or geocoding is added.
     const located = state.originLocations.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng));
     boundary = located.length ? L.latLngBounds(located.map(s => [s.lat,s.lng])) : L.latLngBounds([[38.8,-77.12],[39,-76.9]]);
+    addDCHighlight(dcBoundary);
     markers = L.layerGroup().addTo(map);
     selectedRing = L.layerGroup().addTo(map);
     heat = L.heatLayer([], { minOpacity: .13, radius: 30, blur: 23, maxZoom: 11,
@@ -149,32 +166,61 @@
     $('map-caption').textContent=net?'D.C. sample · returns − starts':state.metric==='returns'?'D.C. sample · recorded destinations':'D.C. trip origins · 30% monthly sample';
   }
 
-  function renderMap() {
-    markers.clearLayers();
-    selectedRing.clearLayers();
-    const points = [];
+  // Map transitions: each location's displayed value is tweened from the previous period to
+  // the new one, so circles grow/shrink/recolour and the heat layer fades instead of jumping.
+  // Markers persist across periods (keyed by location index) rather than being rebuilt.
+  const shownValues = new Map();   // location index -> value currently drawn
+  const markerByIndex = new Map(); // location index -> L.circleMarker
+  let mapFrame = null, mapScene = '';
+
+  function mapTransitionMs() {
+    if (reduceMotion.matches) return 0;
+    // During playback, glide for most of each step so the year plays as continuous motion.
+    if (state.playing) return state.mode === 'day' ? 620 : 1000;
+    return 450;
+  }
+
+  function markerFor(i, station) {
+    let marker = markerByIndex.get(i);
+    if (!marker) {
+      marker = L.circleMarker([station.lat, station.lng], { radius: 0 });
+      marker.on('click', () => selectStation(i, true));
+      markerByIndex.set(i, marker);
+    }
+    return marker;
+  }
+
+  function drawMapValues(values, final) {
     const domain = state.mode === 'day' ? state.maxDay : state.maxMonth;
-    const all = state.periodCounts;
-    const net=state.metric==='net';
-    const ordered = all.map((c, i) => ({ i, value: getValue(c) })).filter(d => d.value !== 0).sort((a,b) => Math.abs(b.value)-Math.abs(a.value));
-    for (const { i, value } of ordered) {
+    const net = state.metric === 'net', stations = state.view === 'stations';
+    const points = [];
+    for (const [i, value] of values) {
       const station = state.data.locations[i];
       if (!Number.isFinite(station.lat) || !Number.isFinite(station.lng)) continue;
-      points.push([station.lat, station.lng, value]);
+      if (value !== 0) points.push([station.lat, station.lng, value]);
       if (station.kind !== 'station' && !net) continue;
+      const marker = markerFor(i, station);
+      if (value === 0) { if (markers.hasLayer(marker)) markers.removeLayer(marker); continue; }
       const isSelected = i === state.selected;
-      const radius = Math.sqrt(Math.abs(value) / domain) * 25;
-      const marker = L.circleMarker([station.lat, station.lng], {
-        radius: state.view === 'stations' ? radius : 6,
-        color: net?flowColor(value):isSelected ? '#33206b' : '#6853ba', weight: state.view === 'stations' ? 1 : 0,
-        fillColor: net?flowColor(value):isSelected ? '#5636bd' : '#8e78d7',
-        dashArray:net&&station.kind!=='station'?'3 2':null,
-        fillOpacity: state.view === 'stations' ? (station.kind==='station'?.68:.3) : .001,
-        opacity: state.view === 'stations' ? .8 : 0
+      marker.setRadius(stations ? Math.sqrt(Math.abs(value) / domain) * 25 : 6);
+      marker.setStyle({
+        color: net ? flowColor(value) : isSelected ? '#33206b' : '#6853ba', weight: stations ? 1 : 0,
+        fillColor: net ? flowColor(value) : isSelected ? '#5636bd' : '#8e78d7',
+        dashArray: net && station.kind !== 'station' ? '3 2' : null,
+        fillOpacity: stations ? (station.kind === 'station' ? .68 : .3) : .001,
+        opacity: stations ? .8 : 0
       });
-      marker.bindTooltip(`${esc(locationName(station))} · ${number(value)} ${metricText[state.metric].noun}`, { direction: 'top', offset: [0,-6] });
-      marker.on('click', () => selectStation(i, true));
-      marker.addTo(markers);
+      if (!markers.hasLayer(marker)) marker.addTo(markers);
+    }
+    if (final) {
+      // Final frame: tooltips with exact values, and larger circles underneath smaller ones.
+      const ordered = [...values].filter(([i, v]) => { const m = markerByIndex.get(i); return v !== 0 && m && markers.hasLayer(m); })
+        .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+      for (const [i, value] of ordered) {
+        const marker = markerByIndex.get(i);
+        marker.unbindTooltip().bindTooltip(`${esc(locationName(state.data.locations[i]))} · ${number(value)} ${metricText[state.metric].noun}`, { direction: 'top', offset: [0,-6] });
+        marker.bringToFront();
+      }
     }
     // A fixed upper intensity threshold emphasizes the common range without
     // rescaling each period; exceptionally busy locations saturate the ramp.
@@ -183,6 +229,33 @@
     // Keep the heat canvas attached while clearing it. Removing a layer during
     // its queued animation frame can leave leaflet.heat with a null map.
     else heat.setLatLngs([]);
+  }
+
+  function renderMap() {
+    if (mapFrame) cancelAnimationFrame(mapFrame);
+    const targets = new Map();
+    state.periodCounts.forEach((c, i) => { const v = getValue(c); if (v !== 0) targets.set(i, v); });
+    // Only tween between periods of the same kind; a new metric/interval/view changes the scale.
+    const scene = `${state.metric}|${state.mode}|${state.view}`;
+    const duration = scene === mapScene ? mapTransitionMs() : 0;
+    mapScene = scene;
+    const from = new Map(shownValues);
+    const keys = new Set([...from.keys(), ...targets.keys()]);
+    const start = performance.now();
+    const step = now => {
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      const e = d3.easeCubicInOut(t);
+      shownValues.clear();
+      for (const k of keys) {
+        const a = from.get(k) || 0, b = targets.get(k) || 0;
+        const v = t === 1 ? b : a + (b - a) * e;
+        if (v !== 0) shownValues.set(k, v);
+      }
+      // keys that reach 0 still need one draw so their marker is removed
+      drawMapValues(t === 1 ? new Map([...keys].map(k => [k, targets.get(k) || 0])) : shownValues, t === 1);
+      mapFrame = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    step(start);
     drawSelectedRing();
   }
 
@@ -275,8 +348,11 @@
     host.setAttribute('aria-label',`${locationName(station)}: monthly sampled ${metricText[state.metric].noun} in trips/month during 2025`);
   }
 
-  function renderTimeline() {
+  // animate=true for data/selection changes (smooth transitions); false for resizes.
+  function renderTimeline(animate = false) {
     if (!state.data) return;
+    const duration = animate && !reduceMotion.matches ? (state.playing ? 350 : 450) : 0;
+    const T = sel => duration ? sel.transition().duration(duration).ease(d3.easeCubicInOut) : sel;
     const svg = $('timeline-chart');
     const width = svg.clientWidth || 600;
     const height = svg.clientHeight || 52;
@@ -300,20 +376,27 @@
     const bars=dailyLines?[]:series.flatMap(s=>s.values.map((value,i)=>({value,i,series:s.key,seriesIndex:s.index})));
     const insideGap=compare?Math.min(2,(size-gap)*.08):0;
     const barWidth=(size-gap-insideGap)/(compare?2:1);
-    const marks=chart.selectAll('rect.timeline-bar').data(bars,d=>d.series+':'+d.i).join('rect')
+    const marks=chart.selectAll('rect.timeline-bar').data(bars,d=>d.series+':'+d.i).join(
+        enter=>enter.append('rect').attr('y',y(0)).attr('height',0),
+        update=>update,
+        exit=>T(exit).attr('y',y(0)).attr('height',0).remove())
       .attr('class','timeline-bar').attr('data-period-index',d=>d.i).attr('data-series',d=>d.series).attr('data-count',d=>d.value)
       .attr('x',d=>d.i*size+gap/2+(compare?d.seriesIndex*(barWidth+insideGap):0)).attr('width',Math.max(.2,barWidth))
-      .attr('y',d=>y(d.value)).attr('height',d=>y(0)-y(d.value))
-      .attr('rx',state.mode==='day'?.3:2).attr('fill',d=>compare?colors[d.series]:d.i===selected?'#7960cc':'#d9d3e9').attr('fill-opacity',d=>compare?(d.i===selected?1:.5):1);
+      .attr('rx',state.mode==='day'?.3:2);
+    T(marks).attr('y',d=>y(d.value)).attr('height',d=>y(0)-y(d.value))
+      .attr('fill',d=>compare?colors[d.series]:d.i===selected?'#7960cc':'#d9d3e9').attr('fill-opacity',d=>compare?(d.i===selected?1:.5):1);
     marks.selectAll('title').data(d=>[d]).join('title').text(d=>`${state.mode==='day'?dayFormat.format(dateFor(d.i)):monthFormat.format(dateFor(monthStarts[d.i]))}: ${fmt.format(d.value)} ${d.series}`);
-    chart.selectAll('path.timeline-series').data(dailyLines?series:[],d=>d.key).join('path')
+    const line=d3.line().curve(d3.curveMonotoneX).x((v,i)=>(i+.5)*size).y(v=>y(v));
+    const lines=chart.selectAll('path.timeline-series').data(dailyLines?series:[],d=>d.key).join(
+        enter=>enter.append('path').attr('d',s=>line(s.values.map(()=>0))))
       .attr('class','timeline-series').attr('data-series',d=>d.key).attr('fill','none').attr('stroke',d=>colors[d.key])
-      .attr('stroke-width',2).attr('stroke-dasharray',d=>d.key==='returns'?'4 3':null)
-      .attr('d',s=>d3.line().x((v,i)=>(i+.5)*size).y(v=>y(v))(s.values));
-    chart.selectAll('circle.timeline-selected-event').data(dailyLines?series:[],d=>d.key).join('circle')
+      .attr('stroke-width',2).attr('stroke-dasharray',d=>d.key==='returns'?'4 3':null);
+    T(lines).attr('d',s=>line(s.values));
+    const dots=chart.selectAll('circle.timeline-selected-event').data(dailyLines?series:[],d=>d.key).join(
+        enter=>enter.append('circle').attr('cx',(selected+.5)*size).attr('cy',y(0)))
       .attr('class','timeline-selected-event').attr('data-series',d=>d.key).attr('data-count',d=>d.values[selected])
-      .attr('cx',(selected+.5)*size).attr('cy',d=>y(d.values[selected])).attr('r',3)
-      .attr('fill',d=>colors[d.key]).attr('stroke','#fff').attr('stroke-width',1);
+      .attr('r',3).attr('fill',d=>colors[d.key]).attr('stroke','#fff').attr('stroke-width',1);
+    T(dots).attr('cx',(selected+.5)*size).attr('cy',d=>y(d.values[selected]));
     const axis=$('timeline-y-axis');
     axis.style.top=document.querySelector('.timeline-chart-wrap').offsetTop+'px';
     d3.select(axis).attr('viewBox',`0 0 32 ${height}`).selectAll('g').data([null]).join('g')
@@ -340,7 +423,7 @@
     syncControls();
     if (map) { map.closePopup(); renderMap(); }
     renderStats();
-    renderTimeline();
+    renderTimeline(true);
     updateURL();
     $('app-message').textContent = state.metric==='net'
       ? `${periodTitle()}: ${$('starts-total').textContent} sampled starts and ${$('returns-total').textContent} returns, ${bikeLabel().toLowerCase()}. The map and station details show local net flow.`
@@ -424,16 +507,17 @@
   async function init() {
     bindControls();
     try {
-      const [data, returns, weather] = await Promise.all([
+      const [data, returns, weather, dcBoundary] = await Promise.all([
         fetchJSON('data/trips-2025.json'),
         fetchJSON('data/returns-2025.json'),
-        fetchJSON('data/weather-2025.json').catch(() => ({}))
+        fetchJSON('data/weather-2025.json').catch(() => ({})),
+        fetchJSON('data/dc-boundary.json').catch(() => null)
       ]);
       if (typeof CabiFlow === 'undefined') throw new Error('The event aggregation module could not load.');
       prepare(data,returns); state.weather=weather;
       if (typeof d3 === 'undefined') throw new Error('The bundled D3 chart library could not load.');
       if (typeof L === 'undefined' || typeof L.heatLayer !== 'function') throw new Error('The map library could not load. Reload this page to try again.');
-      initMap();
+      initMap(dcBoundary);
       for (const id of ['time-slider','play','download']) $(id).disabled=false;
       document.querySelectorAll('button[data-metric]').forEach(b=>b.disabled=false);
       $('map-loading').hidden=true;
