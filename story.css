@@ -206,3 +206,10 @@
 .ab-limits-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
 .ab-limits-list li { padding: 10px 0; border-top: 1px solid var(--grid); margin: 0; }
 @media (max-width: 760px) { .ab-limits-list { grid-template-columns: 1fr; } }
+
+/* Story 03 legend: the trip map's net-flow colours (starts recoloured to cream by story.js) */
+.st-sw-out { background: #d9a86a; }
+.st-sw-in { background: #6650d1; }
+@media (prefers-color-scheme: dark) {
+  .st-sw-out { background: #ffdbb6; }
+}
