@@ -86,23 +86,26 @@ function analyse(days) {
   const bands = BANDS.map((b) => {
     const ds = days.filter((d) => d.tavg >= b.lo && d.tavg < b.hi);
     const trips = d3.sum(ds, (d) => d.trips);
-    return { ...b, days: ds.length, avg: ds.length ? trips / ds.length : 0, share: trips ? d3.sum(ds, (d) => d.electric) / trips : 0 };
+    const ebikes = d3.sum(ds, (d) => d.electric);
+    return { ...b, days: ds.length, avg: ds.length ? trips / ds.length : 0, share: trips ? ebikes / trips : 0, eAvg: ds.length ? ebikes / ds.length : 0 };
   });
 
   const relGap = (ds) => d3.sum(ds, (d) => d.residual) / d3.sum(ds, (d) => d.expected);
+  // precipitation groups follow our Project 2 report: dry = 0 in, light = up to 0.10 in, wetter = more than 0.10 in
   const weather = [
-    { key: "Dry", sub: "no rain or snow", ds: days.filter((d) => d.precip === 0 && d.snow === 0) },
-    { key: "Light rain", sub: "under 0.25 in", ds: days.filter((d) => d.precip > 0 && d.precip < 0.25 && d.snow === 0) },
-    { key: "Heavy rain", sub: "0.25 in or more", ds: days.filter((d) => d.precip >= 0.25 && d.snow === 0) },
-    { key: "Snow", sub: "any snowfall", ds: days.filter((d) => d.snow > 0) },
+    { key: "Dry", sub: "0 in", ds: days.filter((d) => d.precip === 0) },
+    { key: "Light", sub: "0.01–0.10 in", ds: days.filter((d) => d.precip > 0 && d.precip <= 0.1) },
+    { key: "Wetter", sub: "more than 0.10 in", ds: days.filter((d) => d.precip > 0.1) },
   ].map((w) => ({ ...w, days: w.ds.length, gap: relGap(w.ds), avg: d3.mean(w.ds, (d) => d.trips) }));
+  const dryAvg = weather[0].avg;
+  weather.forEach((w) => { w.vsDry = w.avg / dryAvg - 1; });
 
   const outliers = days.filter((d) => d.outlier);
   outliers.forEach((d) => {
-    const wet = d.precip >= 0.25 || d.snow > 0;
+    const wet = d.precip > 0.1 || d.snow > 0;
     d.reason = EVENTS[d.day]
       || (d.residual > 0 && d.date >= BLOSSOM[0] && d.date <= BLOSSOM[1] ? "Cherry Blossom Festival" : null)
-      || (wet ? (d.snow > 0 ? `Snow (${d.snow} in)` : `Heavy rain (${d.precip.toFixed(2)} in)`) : "No weather cause");
+      || (wet ? (d.snow > 0 ? `Snow (${d.snow} in)` : `Rain (${d.precip.toFixed(2)} in)`) : "No weather cause");
     d.wet = wet;
   });
   const lows = outliers.filter((d) => d.residual < 0);
@@ -137,9 +140,9 @@ function axisTitles(svg, W, H, xt, yt) {
 }
 
 // Step 01 — a small preview of the scatter plot: every day, colored by rain/snow, with the trend line
-const wetKey = (d) => (d.snow > 0 ? "snow" : d.precip >= 0.25 ? "heavy" : d.precip > 0 ? "light" : "dry");
+const wetKey = (d) => (d.precip > 0.1 ? "heavy" : d.precip > 0 ? "light" : "dry");   // same groups as the report
 function chartScatter(host, A) {
-  const f = frame(host, `Scatter plot of every day in 2025: trips per day rise with temperature, about ${fmtInt(A.fit.b)} more trips for each degree. Rainy days sit below the trend line.`); if (!f) return;
+  const f = frame(host, `Scatter plot of every day in 2025: trips per day rise with temperature, about ${fmtInt(A.fit.b)} more trips for each degree. Days with more rain sit lower.`); if (!f) return;
   const { svg, W, H } = f;
   const fill = { dry: css("--st-sun"), light: css("--st-rain1"), heavy: css("--st-rain2"), snow: css("--st-snow") };
   const x = d3.scaleLinear().domain(d3.extent(A.days, (d) => d.tavg)).nice().range([M.left, W - M.right]);
@@ -148,13 +151,13 @@ function chartScatter(host, A) {
   svg.append("g").attr("class", "st-axis").attr("transform", `translate(0,${H - M.bottom})`).call(d3.axisBottom(x).ticks(6).tickSize(0).tickPadding(8).tickFormat((v) => `${v}°`)).select(".domain").remove();
   svg.append("g").attr("class", "st-axis").attr("transform", `translate(${M.left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(d3.format(","))).select(".domain").remove();
   // draw dry days first so the rainy ones sit on top
-  const order = { dry: 0, light: 1, heavy: 2, snow: 3 };
+  const order = { dry: 0, light: 1, heavy: 2 };
   svg.append("g").selectAll("circle").data([...A.days].sort((a, b) => order[wetKey(a)] - order[wetKey(b)])).join("circle")
-    // size is a second channel next to colour: dry < light rain < snow < heavy rain
-    .attr("class", "st-pt").attr("r", (d) => ({ dry: 2.4, light: 3, snow: 3.6, heavy: 4 })[wetKey(d)])
+    // size is a second channel next to colour: dry < light < wetter
+    .attr("class", "st-pt").attr("r", (d) => ({ dry: 2.4, light: 3, heavy: 4 })[wetKey(d)])
     .attr("cx", (d) => x(d.tavg)).attr("cy", (d) => y(d.trips)).attr("fill", (d) => fill[wetKey(d)])
     .attr("fill-opacity", (d) => (wetKey(d) === "dry" ? 0.7 : 1))
-    .append("title").text((d) => `${fmtDay(d.date)}: ${fmtInt(d.trips)} trips, ${Math.round(d.tavg)}°F, ${d.snow > 0 ? `${d.snow} in snow` : d.precip > 0 ? `${d.precip.toFixed(2)} in rain` : "dry"}`);
+    .append("title").text((d) => `${fmtDay(d.date)}: ${fmtInt(d.trips)} trips, ${Math.round(d.tavg)}°F, ${d.precip > 0 ? `${d.precip.toFixed(2)} in rain` : "dry"}${d.snow > 0 ? `, ${d.snow} in snow` : ""}`);
   const [x0, x1] = x.domain();
   svg.append("line").attr("class", "st-trend").attr("x1", x(x0)).attr("x2", x(x1)).attr("y1", y(A.fit.predict(x0))).attr("y2", y(A.fit.predict(x1)));
   // ring the unusual days and name the two most extreme ones
@@ -231,7 +234,7 @@ const goTo = (id, label, target = "") => `<button type="button" class="st-go" da
 
 function render(A) {
   const cold = A.bands[0];
-  const heavy = A.weather.find((w) => w.key === "Heavy rain");
+  const wetter = A.weather.find((w) => w.key === "Wetter");
   const lowest = d3.least(A.lows, (d) => d.residual);
 
   root.innerHTML = `
@@ -241,7 +244,7 @@ function render(A) {
     <p class="st-lead">A year of D.C. bike trips in three questions: when people ride, how they ride, and where the bikes end up.</p>
     <div class="st-stats">
       <div class="st-stat st-c-temp"><div class="st-stat-num">+${fmtInt(A.fit.b)}</div><div class="st-stat-sub">trips per day for every 1°F warmer</div></div>
-      <div class="st-stat st-c-rain"><div class="st-stat-num">${fmtPctSigned(heavy.gap)}</div><div class="st-stat-sub">trips on heavy-rain days</div></div>
+      <div class="st-stat st-c-rain"><div class="st-stat-num">${fmtPctSigned(wetter.vsDry)}</div><div class="st-stat-sub">trips on days with over 0.10 in of rain, vs. dry days</div></div>
       <div class="st-stat st-c-holiday"><div class="st-stat-num">${A.outliers.length}</div><div class="st-stat-sub">unusual days, most tied to holidays or festivals</div></div>
     </div>
   </header>
@@ -251,8 +254,8 @@ function render(A) {
       <div class="st-text">
         <p class="st-step-n">01</p>
         <h3>When do people ride?</h3>
-        <p class="st-key">When it is warm. Each 1°F adds about ${fmtInt(A.fit.b)} trips a day. Heavy rain cuts ${Math.abs(heavy.gap * 100).toFixed(0)}%, and holidays empty the docks most: ${EVENTS[lowest.day] || fmtDay(lowest.date)} fell ${fmtInt(Math.abs(lowest.residual))} trips short.</p>
-        <p class="st-legend"><i class="st-sw st-sw-sun"></i>Dry <i class="st-sw st-sw-rain1"></i>Light rain <i class="st-sw st-sw-rain"></i>Heavy rain <i class="st-sw st-sw-snow"></i>Snow <i class="st-sw st-sw-ring"></i>Unusual day</p>
+        <p class="st-key">When it is warm. Each 1°F adds about ${fmtInt(A.fit.b)} trips a day. Days with more than 0.10 in of rain average ${Math.abs(wetter.vsDry * 100).toFixed(0)}% fewer trips than dry days, and holidays empty the docks most: ${EVENTS[lowest.day] || fmtDay(lowest.date)} fell ${fmtInt(Math.abs(lowest.residual))} trips short.</p>
+        <p class="st-legend"><i class="st-sw st-sw-sun"></i>Dry <i class="st-sw st-sw-rain1"></i>Up to 0.10 in <i class="st-sw st-sw-rain"></i>Over 0.10 in <i class="st-sw st-sw-ring"></i>Unusual day</p>
         <p class="st-try"><b>Scatter plot</b> · one dot per day · try a date range, the rain view, or hover any day</p>
         ${goTo("weather", "Open the scatter plot", "legend")}
       </div>
@@ -283,28 +286,6 @@ function render(A) {
         <div class="st-map"><iframe src="trip-map/index.html?embed=1&metric=net&interval=month&date=2025-06-01&bike=all" title="Trip map preview: net bike flow by station, June 2025" loading="lazy" tabindex="-1"></iframe></div>
       </figure>
     </article>
-  </section>
-
-  <section class="st-section st-cols">
-    <div class="st-prose" id="about">
-      <h2>About the data</h2>
-      <ul>
-        <li><b>Trips:</b> Capital Bikeshare 2025, D.C. only, 30% monthly sample; weather and trips joined by date.</li>
-        <li><b>Weather:</b> NOAA daily records at Reagan National Airport (DCA).</li>
-        <li><b>Cleaning:</b> trips counted per day by bike type, joined to weather by date (${A.nDays} days).</li>
-        <li><b>Method:</b> robust (Huber) trend of trips on temperature; unusual = more than 1.96 SD from it.</li>
-        <li><b>Weekdays vs. weekends:</b> about the same (${fmtInt(A.weekday)} vs. ${fmtInt(A.weekend)} trips/day).</li>
-        <li><b>Cannot tell us:</b> causes, forecasts, or system totals (sampled data, one weather station).</li>
-      </ul>
-    </div>
-    <div class="st-prose" id="takeaways">
-      <h2>So what?</h2>
-      <ol>
-        <li><b>When:</b> plan bike supply around the forecast; use heavy-rain days and holidays for maintenance.</li>
-        <li><b>How:</b> keep more e-bikes charged and ready in winter.</li>
-        <li><b>Where:</b> rebalance the Columbia Heights stations first.</li>
-      </ol>
-    </div>
   </section>`;
 
   // the trip map is laid out for a full-width page: render it at 1100px and scale it down to fit
@@ -335,6 +316,23 @@ function render(A) {
   }));
 }
 
+// About the data tab: day counts and averages per weather group and temperature band
+function renderAbout(A) {
+  const pct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+  const w = document.getElementById("ab-weather");
+  if (w) w.innerHTML = `<thead><tr><th>Precipitation</th><th>Days</th><th>Trips / day</th><th>vs. dry days</th></tr></thead><tbody>${
+    A.weather.map((g) => `<tr><td>${g.key} <span class="ab-sub">${g.sub}</span></td><td>${g.days}</td><td>${fmtInt(g.avg)}</td><td>${g.key === "Dry" ? "—" : pct(g.vsDry)}</td></tr>`).join("")}</tbody>`;
+  const b = document.getElementById("ab-bands");
+  if (b) b.innerHTML = `<thead><tr><th>Avg temp</th><th>Days</th><th>Trips / day</th><th>E-bike share</th><th>E-bike trips / day</th></tr></thead><tbody>${
+    A.bands.map((d) => `<tr><td>${d.label}</td><td>${d.days}</td><td>${fmtInt(d.avg)}</td><td>${(d.share * 100).toFixed(1)}%</td><td>${fmtInt(d.eAvg)}</td></tr>`).join("")}</tbody>`;
+}
+
+// About tab contents links: scroll without touching the URL hash (tabs.js reads the hash)
+document.querySelectorAll(".ab-toc a").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+
 // the Trip map tab does not depend on the ridership data, so recolour it straight away
 const tripFrame = document.getElementById("trip-map-frame");
 if (tripFrame) hookMap(tripFrame);
@@ -342,8 +340,11 @@ if (tripFrame) hookMap(tripFrame);
 try {
   root.innerHTML = `<p class="st-loading">Loading the 2025 data…</p>`;
   const days = await loadDays();
-  render(analyse(days));
+  const A = analyse(days);
+  render(A);
+  renderAbout(A);
 } catch (e) {
   console.error(e);
   root.innerHTML = `<p class="st-loading">Could not load the data: ${e.message}</p>`;
+  document.querySelectorAll("#ab-weather, #ab-bands").forEach((t) => { t.innerHTML = "<tbody><tr><td>Could not load the data.</td></tr></tbody>"; });
 }
