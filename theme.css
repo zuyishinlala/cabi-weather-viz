@@ -1,0 +1,117 @@
+/* Shared editorial look for every tab, matching the Story page.
+   Additive only: loaded after style.css and monthly.css, it overrides colours,
+   type and card chrome without changing any chart code. */
+
+.viz-root {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  /* the scatter keeps style.css's validated blue rain ramp and orange outliers */
+}
+
+/* type */
+.viz-root h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 18px 0 8px;
+}
+.viz-root h2,
+.viz-root .mb-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.3rem;
+}
+.viz-root .subtitle { font-size: 0.95rem; line-height: 1.6; max-width: 70ch; }
+
+/* tabs: quiet underline in the accent colour */
+.tabs [role="tab"] { font-size: 0.85rem; letter-spacing: 0.02em; }
+.tabs [role="tab"]:hover { background: transparent; }
+
+/* cards lose their boxes and sit on hairlines, like the story steps */
+.viz-root .card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--grid);
+  border-radius: 0;
+  padding: 24px 0 8px;
+  margin-bottom: 8px;
+}
+
+/* number tiles become a hairline row with serif figures */
+.viz-root .tiles {
+  gap: 0;
+  border-top: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+  margin: 18px 0 16px;
+}
+.viz-root .tile {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 18px 16px;
+}
+.viz-root .tile + .tile { border-left: 1px solid var(--grid); }
+.viz-root .tile .label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.viz-root .tile .value {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.7rem;
+  margin-top: 6px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* controls: lighter, thinner */
+.viz-root .controls button,
+.viz-root select,
+.viz-root .date-field input {
+  background: transparent;
+  border-color: var(--grid);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+.viz-root .controls button:hover,
+.viz-root select:hover { border-color: var(--axis); }
+.viz-root .date-field { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* table: small caps header */
+.viz-root th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--page);
+}
+
+/* E-bike vs. classic tab: peach vs. navy (colour-blind safe pair), cream average line */
+.viz-root .mb-card {
+  --mb-electric: #ec9090;
+  --mb-classic: #5d688a;
+  --mb-line: #b98a5a;
+  --mb-busy-bg: color-mix(in srgb, #ec9090 6%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root .mb-card {
+    --mb-electric: #f7a5a5;
+    --mb-classic: #6f7aa0;
+    --mb-line: #ffdbb6;
+    --mb-busy-bg: color-mix(in srgb, #f7a5a5 9%, transparent);
+  }
+}
+
+/* the % label sits inside the light pink e-bike segment: dark ink keeps it readable */
+.viz-root .mb-in { fill: #1a1a1a; }
+.viz-root .ts-seasons button[aria-pressed="true"] { color: #1a1a1a; }
+
+/* Trip map: hairline frame; darkened to match the page in dark mode
+   (the map itself has only a light theme) */
+.trip-map-frame { border: 1px solid var(--grid); border-radius: 6px; }
+@media (prefers-color-scheme: dark) {
+  .trip-map-frame { filter: invert(0.93) hue-rotate(180deg) saturate(0.9); border-color: transparent; }
+}
