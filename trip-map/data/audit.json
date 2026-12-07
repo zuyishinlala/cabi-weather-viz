@@ -1,0 +1,128 @@
+{
+  "total_trips": 1647739,
+  "source_rows": 1647739,
+  "station_count": 419,
+  "offstation_trips": 322789,
+  "unmapped_trips": 0,
+  "mapped_trips": 1647739,
+  "timezone": "America/New_York",
+  "coverage": "2025-01-01/2025-12-31",
+  "sampling": {
+    "fraction": 0.3,
+    "method": "Proportional 30% sampling within each month, as described by the project owner.",
+    "applied_upstream": true,
+    "sampled_again": false,
+    "counts_scaled_to_population": false
+  },
+  "definition": "Sampled starts in the GitHub-linked dc_records table on recorded local dates in 2025. The upstream table defines the DC subset.",
+  "reported_final_cleaned_size": 1647259,
+  "github_station_rpc_total": 1647752,
+  "github_daily_rpc_2025_total": 1647739,
+  "reported_size_difference": 480,
+  "duplicate_ride_ids_observed": 0,
+  "duplicates_removed_here": 0,
+  "raw_coordinate_bounds": {
+    "lat": [
+      38.819054365,
+      38.99
+    ],
+    "lng": [
+      -77.11,
+      -76.91353035
+    ]
+  },
+  "row_fields": [
+    "day_index",
+    "location_index",
+    "electric_trips",
+    "classic_trips",
+    "other_trips"
+  ],
+  "sources": {
+    "repository": "https://github.com/zuyishinlala/cabi-weather-viz",
+    "configuration": "https://github.com/zuyishinlala/cabi-weather-viz/blob/main/config.js",
+    "table": "public.dc_records",
+    "daily_rpc": "get_daily_ridership",
+    "station_rpc": "list_stations",
+    "external_trip_datasets": []
+  },
+  "months": [
+    {
+      "month": "2025-01",
+      "fetched_rows": 73701,
+      "expected_api_rows": 73701,
+      "csv_sha256": "659856fcadb4d4b26f1b88af82e37a683f22513f7e62405be047e77def34aec4"
+    },
+    {
+      "month": "2025-02",
+      "fetched_rows": 94168,
+      "expected_api_rows": 94168,
+      "csv_sha256": "52c9a81a026bc3afd884c88cb96c90c5f4c80c4636e4ec3f7a74e4760eb390df"
+    },
+    {
+      "month": "2025-03",
+      "fetched_rows": 156357,
+      "expected_rows": 156357,
+      "count_source": "GitHub monthly_bike_type.json",
+      "csv_sha256": "73142f6b1e9b745e579045fd95ad2c9ae6f4397f88a30bb500c7e450ea2ba0e6"
+    },
+    {
+      "month": "2025-04",
+      "fetched_rows": 159835,
+      "expected_rows": 159835,
+      "count_source": "GitHub monthly_bike_type.json",
+      "csv_sha256": "81f8d765d2ad4502a9fa1e5d4472b01b8379a88b1dff28e5c48ace6a4df320c0"
+    },
+    {
+      "month": "2025-05",
+      "fetched_rows": 162732,
+      "expected_rows": 162732,
+      "count_source": "GitHub monthly_bike_type.json",
+      "csv_sha256": "877f21fb8b0ecdb1fe9fc78751e6c65ac3e77778b99dae7d630409d9912fcf88"
+    },
+    {
+      "month": "2025-06",
+      "fetched_rows": 165455,
+      "expected_rows": 165455,
+      "count_source": "GitHub monthly_bike_type.json",
+      "csv_sha256": "6b431fb1994c92cfac54bed7fb72be80fe1ecaec91248b804cff6fda6261c279"
+    },
+    {
+      "month": "2025-07",
+      "fetched_rows": 168561,
+      "expected_api_rows": 168561,
+      "csv_sha256": "2c82eb95cb6590d58329e48cc708515148adc517cdd2c993f74c3e9ad1bb4d99"
+    },
+    {
+      "month": "2025-08",
+      "fetched_rows": 158090,
+      "expected_api_rows": 158090,
+      "csv_sha256": "86b9f0a9502e59a72a7cdc501b6e05c7faace5045418791bdbbe6352a08875b3"
+    },
+    {
+      "month": "2025-09",
+      "fetched_rows": 158462,
+      "expected_api_rows": 158462,
+      "csv_sha256": "013aa92219c5e4c462cbded1832a973418e88e94980b8cd9309d2dd24618e58d"
+    },
+    {
+      "month": "2025-10",
+      "fetched_rows": 159646,
+      "expected_api_rows": 159646,
+      "csv_sha256": "4cd13f616a4885c87e895ffe68555dadf00743331880591b225af19f91307392"
+    },
+    {
+      "month": "2025-11",
+      "fetched_rows": 114282,
+      "expected_api_rows": 114282,
+      "csv_sha256": "c7a489de9807054cf77e718ee78f6329787be5408388669018fda5323e1b3eb4"
+    },
+    {
+      "month": "2025-12",
+      "fetched_rows": 76450,
+      "expected_api_rows": 76450,
+      "csv_sha256": "620ce820b50ddd7855c77b2fb79d6229e3b498187208c2855b8042410ea3c2cd"
+    }
+  ],
+  "daily_rpc_mismatches": []
+}

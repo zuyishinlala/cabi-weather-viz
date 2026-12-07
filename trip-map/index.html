@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore Capital Bikeshare starts, returns and net flow in the D.C. 2025 sample, using only data connected by cabi-weather-viz on GitHub.">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>D.C. Trip Map — 2025</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b48d6'/%3E%3Ctext x='32' y='46' font-size='43' text-anchor='middle' fill='white' font-family='Arial'%3Ea%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet.css?v=a783710282">
+  <link rel="stylesheet" href="styles/map.css?v=5af58c988f">
+  <link rel="stylesheet" href="styles/timeline.css?v=e543dcade7">
+  <link rel="stylesheet" href="styles/flows.css?v=4843ce176c">
+  <link rel="stylesheet" href="styles/module.css?v=58227483ae">
+  <script src="vendor/d3.min.js?v=f2094bbf61" defer></script>
+  <script src="vendor/leaflet.js?v=db49d009c8" defer></script>
+  <script src="vendor/leaflet-heat.js?v=eb952aae58" defer></script>
+  <script src="flow-model.js?v=08370ebf8c" defer></script>
+  <script src="trip-map.js?v=426e203096" defer></script>
+</head>
+<body>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="bike-icon" viewBox="0 0 24 24"><circle cx="5" cy="16.5" r="3.5"/><circle cx="19" cy="16.5" r="3.5"/><path d="m5 16.5 5-9 5 9H5l6.5-6h5L19 16.5M8 7.5h4M15 4h3l1 3"/></symbol>
+  <symbol id="pin-icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="calendar-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></symbol>
+  <symbol id="play-icon" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
+  <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+  <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></symbol>
+  <symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="info-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="layers-icon" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9Zm-10 12 10 6 10-6M2 12l10 6 10-6"/></symbol>
+  <symbol id="target-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+  <symbol id="chevron-icon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<header class="topbar">
+  <a class="brand" href="#explore" aria-label="D.C. Trip Map home"><span class="brand-mark"><svg class="icon"><use href="#bike-icon"/></svg></span><span>bike<span class="brand-light">atlas</span><span class="brand-slash">/</span><span class="brand-place">washington, dc</span></span></a>
+  <span class="module-label">TRIP MAP · 2025</span>
+</header>
+<main id="explore">
+  <section class="intro">
+    <div><p class="eyebrow"><svg class="icon"><use href="#pin-icon"/></svg> WASHINGTON, D.C. · ACROSS 2025</p><h1>Where D.C. rides<span>.</span></h1><p class="lede">Explore starts, returns and net flow in the 2025 Capital Bikeshare sample.</p></div>
+    <div class="intro-note"><span class="note-line"></span><p>Move through time.<br>Find the places that move us.</p></div>
+  </section>
+
+  <section class="explorer" aria-label="D.C. trip density explorer">
+    <div class="metric-toolbar"><div class="segmented metric-switch" role="group" aria-label="Trip measure"><button type="button" data-metric="starts" aria-pressed="true" disabled>Starts</button><button type="button" data-metric="returns" aria-pressed="false" disabled>Returns</button><button type="button" data-metric="net" aria-pressed="false" disabled>Net flow</button></div><p id="metric-explanation">Borrowing activity at recorded start locations.</p></div>
+    <div class="toolbar">
+      <div class="view-switch segmented" role="group" aria-label="Map display"><button type="button" data-view="heat" aria-pressed="true"><svg class="icon"><use href="#layers-icon"/></svg>Heatmap</button><button type="button" data-view="stations" aria-pressed="false"><svg class="icon"><use href="#pin-icon"/></svg><span id="station-view-label">Stations</span></button></div>
+      <div class="bike-filter"><span class="control-label">BIKE TYPE</span><div class="segmented" role="group" aria-label="Bike type"><button type="button" data-bike="all" aria-pressed="true">All bikes</button><button type="button" data-bike="electric" aria-pressed="false">E-bike</button><button type="button" data-bike="classic" aria-pressed="false">Classic</button></div></div>
+      <button id="reset-map" class="text-button reset-map" type="button"><svg class="icon"><use href="#target-icon"/></svg>Reset map</button>
+    </div>
+    <div class="map-layout">
+      <div class="map-container">
+        <div id="map" role="region" aria-label="Interactive map of sampled trip starts in Washington, D.C."></div>
+        <div id="map-caption" class="map-caption">D.C. trip origins · 30% monthly sample</div>
+        <div id="map-loading" class="map-loading" role="status"><span class="loader"></span>Loading GitHub project records…</div>
+        <div id="tile-status" class="tile-status" hidden>Basemap unavailable. Trip locations are still shown.</div>
+        <div class="map-legend"><div class="legend-top"><span id="legend-title">Trip-start concentration</span><svg class="icon"><use href="#info-icon"/></svg></div><div id="heat-legend"><div class="color-ramp"></div><div class="legend-ends"><span>Lower</span><span>Higher</span></div></div><div id="circle-legend" hidden><span class="sample-circles"><i></i><i></i><i></i></span><span id="circle-legend-label">Circle area = trip starts</span></div><div id="net-legend" hidden><div class="flow-legend-item"><i class="flow-key outflow"></i>More starts · net outflow</div><div class="flow-legend-item"><i class="flow-key inflow"></i>More returns · net inflow</div><p>Circle area = absolute net trips.<br>Dashed circles: off-station areas.</p></div></div>
+      </div>
+      <aside class="insights" aria-label="Trip statistics and popular stations">
+        <div class="period-heading"><span class="eyebrow">IN THIS PERIOD</span><span id="period-badge" class="period-badge">Month</span></div>
+        <h2 id="period-label">Loading…</h2>
+        <div class="total-block" id="total-block"><strong id="total-trips">—</strong><span id="total-caption">sampled trip starts</span></div>
+        <div class="small-stats share-stat" id="share-stat"><div><strong id="electric-share">—</strong><span id="share-caption">e-bike share · all starts</span></div></div>
+        <div class="flow-totals" id="flow-totals" role="group" aria-label="Sampled starts and returns for the selected period" hidden><div><strong id="starts-total">—</strong><span>Starts</span></div><div><strong id="returns-total">—</strong><span>Returns</span></div></div>
+        <div id="weather" class="weather" hidden></div>
+        <div class="ranking-heading"><h3 id="ranking-title">Most starts</h3><span id="ranking-unit">TRIP STARTS</span></div>
+        <div id="station-list" class="station-list"></div>
+        <div id="station-detail" class="station-detail" hidden><button id="close-detail" type="button" aria-label="Close station details">×</button><span class="eyebrow">SELECTED LOCATION</span><h3 id="detail-name"></h3><div class="detail-numbers" id="detail-numbers"></div><h4 id="detail-chart-title" class="mini-chart-title">Monthly trip starts (trips/month)</h4><svg id="station-sparkline" role="img" aria-label="Full-year trip starts at the selected station"></svg><div class="sparkline-caption"><span id="detail-year-label">Month (2025) · all bikes</span></div></div>
+        <p class="offstation-note" id="offstation-note"></p>
+      </aside>
+    </div>
+
+    <div id="timeline" class="timeline-panel">
+      <div class="timeline-heading">
+        <div class="timeline-label"><svg class="icon"><use href="#calendar-icon"/></svg><span id="timeline-title">Trip starts over time</span><span class="timeline-hint">Drag the slider to explore</span></div>
+        <div class="timeline-options">
+          <output id="timeline-period" class="timeline-period" for="time-slider">May 2025</output>
+          <div class="segmented" role="group" aria-label="Time interval"><button type="button" data-mode="day" aria-pressed="false">Day</button><button type="button" data-mode="month" aria-pressed="true">Month</button></div>
+        </div>
+      </div>
+      <div class="timeline-body">
+        <button id="play" class="play-button" type="button" aria-label="Play timeline" disabled><svg class="icon"><use href="#play-icon"/></svg></button>
+        <div class="timeline-track timeline-with-axis"><div class="timeline-metric-row"><span id="timeline-metric-label">Sampled trip starts (trips)</span><div id="timeline-series-legend" class="timeline-series-legend" aria-label="Timeline event types" hidden><span><i class="timeline-key starts"></i>Starts</span><span><i class="timeline-key returns"></i>Returns</span></div></div><svg id="timeline-y-axis" class="timeline-y-axis" aria-hidden="true"></svg>
+          <div class="timeline-chart-wrap"><svg id="timeline-chart" role="img" aria-label="Trip starts throughout 2025; the highlighted interval is shown on the map" preserveAspectRatio="none"></svg><div id="timeline-cursor" class="timeline-cursor" aria-hidden="true"></div></div>
+          <label class="sr-only" for="time-slider">Selected time period</label>
+          <input id="time-slider" type="range" min="0" max="11" value="4" step="1" disabled>
+          <div class="timeline-months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div><div id="timeline-x-label" class="timeline-axis-label">Month (2025)</div>
+        </div>
+
+      </div>
+      <div class="timeline-footer"><span><i class="tiny-line"></i><span id="coverage-kind">Sampled D.C. starts</span> · <span id="coverage-text">365 days in 2025</span></span><button id="download" class="text-button" type="button" disabled><svg class="icon"><use href="#download-icon"/></svg>Download this period</button></div>
+    </div>
+  </section>
+  <p class="map-footnote"><svg class="icon"><use href="#info-icon"/></svg><span>Counts represent the project’s 30% monthly D.C. sample, including off-station trips. Starts use the start date; returns use the return date. Recorded destinations may extend outside D.C. This sample excludes other inbound trips and operator rebalancing; net flow is not an inventory measurement.</span></p>
+
+</main>
+<footer class="site-footer"><span><svg class="icon"><use href="#bike-icon"/></svg> A closer look at how D.C. moves.</span><span>CAPITAL BIKESHARE × WASHINGTON, D.C. · 2025</span></footer>
+<div id="app-message" role="status" aria-live="polite" class="sr-only"></div>
+</body>
+</html>

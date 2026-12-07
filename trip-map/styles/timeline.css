@@ -1,0 +1,187 @@
+/* Keep the plot, month labels and native slider in one coordinate system. */
+.timeline-panel {
+  padding: 18px 22px 12px;
+  scroll-margin-top: 20px;
+}
+.timeline-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 0 0 18px;
+}
+.timeline-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.timeline-label .timeline-hint {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+.timeline-options {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.timeline-period {
+  color: var(--purple);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-heading .segmented button {
+  min-height: 32px;
+  padding: 5px 15px;
+  font-size: 14px;
+}
+.timeline-body {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+  padding: 0 0 14px;
+}
+.timeline-body .play-button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+.timeline-track {
+  --thumb-size: 18px;
+  --time-slot: 8.333333333%;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 9px;
+  position: relative;
+}
+.timeline-chart-wrap,
+.timeline-chart-wrap #timeline-chart {
+  display: block;
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+}
+.timeline-chart-wrap {
+  position: relative;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.timeline-chart-wrap .timeline-cursor {
+  position: absolute;
+  top: 2px;
+  bottom: -12px;
+  width: 1px;
+  margin: 0;
+  background: var(--purple);
+  transform: translateX(-.5px);
+  pointer-events: none;
+}
+.timeline-panel #time-slider {
+  display: block;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  width: calc(100% - var(--time-slot) + var(--thumb-size));
+  max-width: none;
+  min-width: 0;
+  height: 24px;
+  margin: 0 0 0 calc((var(--time-slot) - var(--thumb-size)) / 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+}
+.timeline-panel #time-slider::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #e3e0ef;
+}
+.timeline-panel #time-slider::-moz-range-track {
+  box-sizing: border-box;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: #e3e0ef;
+}
+.timeline-panel #time-slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: -7px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 0 1px var(--purple), 0 2px 5px #443a7c30;
+}
+.timeline-panel #time-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 0 1px var(--purple), 0 2px 5px #443a7c30;
+}
+.timeline-months {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  font: 12px/24px var(--mono);
+  color: var(--muted);
+}
+.timeline-months span {
+  display: block;
+  position: absolute;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.timeline-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 9px;
+  font-size: 12px;
+}
+.timeline-footer > span { flex-wrap: wrap; font-size: 12px; }
+.timeline-footer .text-button { font-size: 12px; }
+@media (max-width: 1000px) {
+  .timeline-label .timeline-hint { display: none; }
+  .timeline-body { gap: 14px; grid-template-columns: 40px minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .timeline-panel { padding: 16px 12px 12px; }
+  .timeline-heading { gap: 10px 12px; margin-bottom: 14px; }
+  .timeline-label { font-size: 14px; }
+  .timeline-options { width: 100%; justify-content: space-between; margin: 0; }
+  .timeline-body { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
+  .timeline-body .play-button { width: 34px; height: 34px; }
+  .timeline-track { padding: 0 8px; }
+  .timeline-months { font-size: 12px; }
+  .timeline-footer { align-items: flex-start; }
+  .timeline-footer > span { width: 100%; }
+}
+@media (max-width: 480px) {
+  .timeline-months span:nth-child(even) { visibility: hidden; }
+}
