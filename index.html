@@ -4,17 +4,24 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=6c8bc27e" />
+  <link rel="stylesheet" href="style.css?v=a7dbeb5a" />
+  <link rel="stylesheet" href="story.css?v=a7dbeb5a" />
+  <link rel="stylesheet" href="theme.css?v=a7dbeb5a" />
 </head>
 <body>
   <main class="viz-root">
     <nav class="tabs" role="tablist" aria-label="Views">
-      <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="true" data-hash="">Weather &amp; ridership</button>
+      <button type="button" role="tab" id="tab-btn-story" aria-controls="tab-story" aria-selected="true" data-hash="">Story</button>
+      <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="false" tabindex="-1" data-hash="ridership">Weather &amp; ridership</button>
       <button type="button" role="tab" id="tab-btn-monthly" aria-controls="tab-monthly" aria-selected="false" tabindex="-1" data-hash="monthly">E-bike vs. classic</button>
       <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1" data-hash="map">Trip map</button>
     </nav>
 
-    <div id="tab-weather" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-weather">
+    <div id="tab-story" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-story">
+      <div id="story-root"><!-- story.js renders the authored story here --></div>
+    </div>
+
+    <div id="tab-weather" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-weather" hidden>
     <header>
       <h1 id="page-title">Capital Bikeshare daily trips vs. average temperature in D.C.</h1>
       <p class="subtitle" id="subtitle">Loading…</p>
@@ -108,8 +115,9 @@
         data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
     </div>
   </main>
-  <script type="module" src="app.js?v=6c8bc27e"></script>
-  <script src="tabs.js?v=6c8bc27e"></script>
-  <script type="module" src="monthly.js?v=6c8bc27e"></script>
+  <script type="module" src="app.js?v=a7dbeb5a"></script>
+  <script src="tabs.js?v=a7dbeb5a"></script>
+  <script type="module" src="monthly.js?v=a7dbeb5a"></script>
+  <script type="module" src="story.js?v=a7dbeb5a"></script>
 </body>
 </html>
