@@ -45,6 +45,11 @@ card.innerHTML = `
       <button type="button" data-mode="share" aria-pressed="false">E-bike share</button>
     </div>
   </div>
+  <div class="mb-desc">
+    <p class="mb-desc-q">When is demand highest?</p>
+    <p class="mb-desc-how">Each bar is one month’s average trips per day, split into e-bike and classic trips. Shaded months are busy (at least 10% above the yearly average).</p>
+    <p class="mb-desc-notice"><span class="mb-desc-tag">Notice</span><span>Ridership peaks in late spring and summer, while the e-bike share is highest in winter.</span></p>
+  </div>
   <div class="mb-legend">
     <button type="button" class="mb-key" data-series="electric" aria-pressed="true"><span class="mb-swatch mb-electric"></span>E-bike (% = share of trips)</button>
     <button type="button" class="mb-key" data-series="classic" aria-pressed="true"><span class="mb-swatch mb-classic"></span>Classic bike</button>
@@ -63,6 +68,9 @@ if (mount) mount.appendChild(card);
 else if (tableCard) tableCard.after(card);
 else if (footer) footer.before(card);
 else document.querySelector(".viz-root")?.appendChild(card);
+
+// Q2 chart (e-bike share by temperature) lives in its own module and adds its card below this one
+import(`./temp-share.js${V}`).catch((e) => console.error("temp-share.js failed to load", e));
 
 const $ = (id) => document.getElementById(id);
 
