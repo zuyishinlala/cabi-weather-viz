@@ -278,7 +278,8 @@ function render(A) {
       <div class="st-text">
         <p class="st-step-n">03</p>
         <h3>Where do the bikes go?</h3>
-        <p class="st-key">Not back where they started. Stations around Columbia Heights lose more bikes than they get back; in June, the five biggest gaps were all there.</p>
+        <p class="st-key">Not always back where they started. Some stations see more starts than returns, others the reverse. Trips show the gap, not how many bikes or empty docks a station had.</p>
+        <p class="st-legend"><i class="st-sw st-sw-out"></i>More starts <i class="st-sw st-sw-in"></i>More returns</p>
         <p class="st-try"><b>Trip map</b> · starts and returns by station · press play or filter by bike type</p>
         ${goTo("map", "Open the trip map")}
       </div>
