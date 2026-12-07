@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Capital Bikeshare Ridership vs. Temperature</title>
-  <link rel="stylesheet" href="style.css?v=a7dbeb5a" />
-  <link rel="stylesheet" href="story.css?v=a7dbeb5a" />
-  <link rel="stylesheet" href="theme.css?v=a7dbeb5a" />
+  <link rel="stylesheet" href="style.css?v=aeb7dd5b" />
+  <link rel="stylesheet" href="story.css?v=aeb7dd5b" />
+  <link rel="stylesheet" href="theme.css?v=aeb7dd5b" />
 </head>
 <body>
   <main class="viz-root">
@@ -15,6 +15,7 @@
       <button type="button" role="tab" id="tab-btn-weather" aria-controls="tab-weather" aria-selected="false" tabindex="-1" data-hash="ridership">Weather &amp; ridership</button>
       <button type="button" role="tab" id="tab-btn-monthly" aria-controls="tab-monthly" aria-selected="false" tabindex="-1" data-hash="monthly">E-bike vs. classic</button>
       <button type="button" role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" tabindex="-1" data-hash="map">Trip map</button>
+      <button type="button" role="tab" id="tab-btn-about" aria-controls="tab-about" aria-selected="false" tabindex="-1" data-hash="about">About the data</button>
     </nav>
 
     <div id="tab-story" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-story">
@@ -114,10 +115,117 @@
       <iframe id="trip-map-frame" class="trip-map-frame" title="D.C. Capital Bikeshare Trip Map, 2025"
         data-src="trip-map/index.html?embed=1&amp;metric=net&amp;interval=month&amp;date=2025-06-01&amp;bike=all"></iframe>
     </div>
+    <div id="tab-about" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-about" hidden>
+      <div id="about-root">
+        <header class="ab-hero">
+          <p class="st-kicker">About the data</p>
+          <h1>Where the numbers come from, and what they can’t tell you</h1>
+          <p class="st-lead">A 30% sample of 2025 Capital Bikeshare trips in D.C., joined to daily weather at Reagan National Airport.</p>
+          <nav class="ab-toc" aria-label="On this page">
+            <a href="#ab-source">1 · Source</a><a href="#ab-why">2 · Why it matters</a><a href="#ab-clean">3 · Cleaning</a><a href="#ab-conclude">4 · Findings</a><a href="#ab-limits">5 · Limitations</a>
+          </nav>
+        </header>
+
+        <section class="ab-row" id="ab-source">
+          <div class="ab-head"><p class="ab-n">01</p><h2>Where it comes from</h2></div>
+          <div class="ab-body">
+            <div class="ab-cards">
+              <div class="ab-card">
+                <p class="ab-label">Trips</p>
+                <h3>Capital Bikeshare trip history</h3>
+                <p>Each completed trip: start and end time, location, and bike type.</p>
+                <a href="https://capitalbikeshare.com/system-data" target="_blank" rel="noopener">capitalbikeshare.com ↗</a>
+              </div>
+              <div class="ab-card">
+                <p class="ab-label">Weather</p>
+                <h3>NOAA, Reagan National Airport (DCA)</h3>
+                <p>Each day: average temperature, precipitation and snowfall.</p>
+                <a href="https://www.ncdc.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USW00013743/detail" target="_blank" rel="noopener">NOAA DCA station ↗</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ab-row" id="ab-why">
+          <div class="ab-head"><p class="ab-n">02</p><h2>Why it matters</h2></div>
+          <div class="ab-body">
+            <p class="ab-big">Weather and the calendar change how many people ride and which bikes they choose.</p>
+            <ul class="ab-readers">
+              <li><b>Manager</b> · plan staffing and the e-bike / classic mix.</li>
+              <li><b>Rider</b> · see how rain and temperature affect riding.</li>
+              <li><b>Analyst</b> · check claims without confusing correlation and causation.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ab-row" id="ab-clean">
+          <div class="ab-head"><p class="ab-n">03</p><h2>How we combined and cleaned it</h2></div>
+          <div class="ab-body">
+            <ol class="ab-steps">
+              <li>Kept trips that start and end inside D.C. and in 2025.</li>
+              <li>Used a 30% sample of each month: <b>1,647,739</b> trips.</li>
+              <li>Counted trips per day and joined NOAA weather by date: <b>365 days</b>.</li>
+              <li>Excluded trace precipitation (“T”) instead of treating it as zero.</li>
+            </ol>
+
+            <h3 class="ab-sub-h">At a glance <span class="ab-sub-inline">· sampled trips</span></h3>
+            <div class="ab-tables">
+              <figure class="ab-tablefig">
+                <figcaption>Days by precipitation</figcaption>
+                <table class="ab-table" id="ab-weather"><tbody><tr><td>Loading…</td></tr></tbody></table>
+              </figure>
+              <figure class="ab-tablefig">
+                <figcaption>Days by temperature band</figcaption>
+                <table class="ab-table" id="ab-bands"><tbody><tr><td>Loading…</td></tr></tbody></table>
+              </figure>
+            </div>
+
+            <h3 class="ab-sub-h">Terms</h3>
+            <dl class="ab-terms">
+              <div><dt>Temperature band</dt><dd>Days whose average temperature at DCA falls in that range.</dd></div>
+              <div><dt>E-bike share</dt><dd>E-bike trips ÷ all trips. A share, not a count.</dd></div>
+              <div><dt>Busy month</dt><dd>More than 4,966 trips a day (10% above the 4,514 average).</dd></div>
+              <div><dt>Unusual day</dt><dd>More than 1.96 SD from the scatter plot’s trend line.</dd></div>
+            </dl>
+
+            <h3 class="ab-sub-h">Dates we checked</h3>
+            <ul class="ab-events">
+              <li><b>Mar 29</b> · busiest day (8,601 trips), a Saturday of the Cherry Blossom Festival. <a href="https://www.nbcwashington.com/entertainment/the-scene/cherry-blossoms-dc/cherry-blossom-festival-key-dates-13-top-events-and-when-to-expect-peak-bloom/3847325/" target="_blank" rel="noopener">Festival dates ↗</a></li>
+              <li><b>Nov 27, Dec 24–25</b> · Thanksgiving and Christmas, among the unusual days. <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" target="_blank" rel="noopener">Federal holidays ↗</a></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ab-row" id="ab-conclude">
+          <div class="ab-head"><p class="ab-n">04</p><h2>What we found</h2></div>
+          <div class="ab-body">
+            <ol class="ab-conclude">
+              <li><b>Rain</b> · Days with more than 0.10 in averaged 14% fewer trips than dry days.</li>
+              <li><b>E-bikes</b> · 72.3% of trips below 40°F, 60.3% at 70–80°F. An observed share that may reflect the season.</li>
+              <li><b>Busy periods</b> · March to October; the busiest day was Saturday, March 29. Staffing reviews should include weekends.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="ab-row" id="ab-limits">
+          <div class="ab-head"><p class="ab-n">05</p><h2>What this data can’t tell us</h2></div>
+          <div class="ab-body">
+            <ul class="ab-limits-list">
+              <li><b>A sample</b> · 30% of trips, not total ridership.</li>
+              <li><b>No inventory</b> · can’t show empty stations or full docks.</li>
+              <li><b>One weather station</b> · no hourly or neighborhood rain.</li>
+              <li><b>Not causal</b> · season, weekdays and holidays also change.</li>
+              <li><b>Shares ≠ counts</b> · a high share can come from few trips.</li>
+              <li><b>Not a forecast</b> · 2025 history only.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
-  <script type="module" src="app.js?v=a7dbeb5a"></script>
-  <script src="tabs.js?v=a7dbeb5a"></script>
-  <script type="module" src="monthly.js?v=a7dbeb5a"></script>
-  <script type="module" src="story.js?v=a7dbeb5a"></script>
+  <script type="module" src="app.js?v=aeb7dd5b"></script>
+  <script src="tabs.js?v=aeb7dd5b"></script>
+  <script type="module" src="monthly.js?v=aeb7dd5b"></script>
+  <script type="module" src="story.js?v=aeb7dd5b"></script>
 </body>
 </html>
