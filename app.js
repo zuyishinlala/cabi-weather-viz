@@ -292,7 +292,7 @@ function renderTiles() {
   const { rows, model } = state;
   const outs = rows.filter((d) => d.isOutlier);
   const tiles = [
-    ["Days analysed", fmtInt(rows.length)],
+    ["Days analyzed", fmtInt(rows.length)],
     state.ymetric === "trips"
       ? ["Average trips per day", rows.length ? fmtInt(d3.mean(rows, (d) => d.trips)) : "–"]
       : ["Average ride time", rows.length ? fmtMin(d3.mean(rows, (d) => d.trips)) : "–"],
