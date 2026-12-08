@@ -18,7 +18,8 @@
     metric: 'net',
     mode: parameters.get('interval') === 'day' ? 'day' : 'month',
     bike: ['electric', 'classic'].includes(parameters.get('bike')) ? parameters.get('bike') : 'all',
-    view: parameters.get('view') === 'heat' ? 'heat' : 'stations',
+    // The Heatmap view is turned off (switch hidden in index.html); the map always shows locations.
+    view: 'stations',
     day: initialDay, selected: null, playing: false, data: null, weather: {},
     periodCounts: null, daily: null, monthly: null, maxDay: 1, maxMonth: 1
   };
