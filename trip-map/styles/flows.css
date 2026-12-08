@@ -24,3 +24,10 @@ body[data-metric=net] .map-legend .legend-top .icon{width:11px;height:11px}
 body[data-metric=net] .flow-legend-item{font-size:11px;line-height:1.55;gap:6px}
 body[data-metric=net] .flow-key{width:9px;height:9px}
 body[data-metric=net] #net-legend p{font-size:10px;line-height:1.4;margin-top:6px;padding-top:5px}
+
+/* Imbalance list filter: net inflow (+) / net outflow (−) */
+.imbalance-filter{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-6px 0 12px;font-size:11px;color:#625c70}
+.imbalance-filter[hidden]{display:none}
+.imbalance-filter label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.imbalance-filter input{margin:0;width:13px;height:13px;accent-color:var(--purple);cursor:pointer}
+.imbalance-filter .flow-key{width:8px;height:8px}

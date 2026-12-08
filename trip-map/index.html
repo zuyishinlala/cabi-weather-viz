@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="vendor/leaflet.css?v=a783710282">
   <link rel="stylesheet" href="styles/map.css?v=5af58c988f">
   <link rel="stylesheet" href="styles/timeline.css?v=dd33cec28b">
-  <link rel="stylesheet" href="styles/flows.css?v=9017837458">
+  <link rel="stylesheet" href="styles/flows.css?v=316d9751f1">
   <link rel="stylesheet" href="styles/module.css?v=58227483ae">
   <script src="vendor/d3.min.js?v=f2094bbf61" defer></script>
   <script src="vendor/leaflet.js?v=db49d009c8" defer></script>
   <script src="vendor/leaflet-heat.js?v=eb952aae58" defer></script>
   <script src="flow-model.js?v=08370ebf8c" defer></script>
-  <script src="trip-map.js?v=e9fd1ffbd9" defer></script>
+  <script src="trip-map.js?v=208754440f" defer></script>
 </head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -65,7 +65,7 @@
         <div class="small-stats share-stat" id="share-stat"><div><strong id="electric-share">—</strong><span id="share-caption">e-bike share · all starts</span></div></div>
         <div class="flow-totals" id="flow-totals" role="group" aria-label="Sampled starts and returns for the selected period" hidden><div><strong id="starts-total">—</strong><span>Starts</span></div><div><strong id="returns-total">—</strong><span>Returns</span></div></div>
         <div id="weather" class="weather" hidden></div>
-        <div class="ranking-heading"><h3 id="ranking-title">Most starts</h3><span id="ranking-unit">TRIP STARTS</span></div>
+        <div class="ranking-heading"><h3 id="ranking-title">Most starts</h3><span id="ranking-unit">TRIP STARTS</span></div><div class="imbalance-filter" id="imbalance-filter" role="group" aria-label="Which imbalances to list" hidden><label><input type="checkbox" id="show-inflow" checked><i class="flow-key inflow"></i>Net inflow (+)</label><label><input type="checkbox" id="show-outflow" checked><i class="flow-key outflow"></i>Net outflow (−)</label></div>
         <div id="station-list" class="station-list"></div>
         <div id="station-detail" class="station-detail" hidden><button id="close-detail" type="button" aria-label="Close station details">×</button><span class="eyebrow">SELECTED LOCATION</span><h3 id="detail-name"></h3><div class="detail-numbers" id="detail-numbers"></div><h4 id="detail-chart-title" class="mini-chart-title">Monthly trip starts (trips/month)</h4><svg id="station-sparkline" role="img" aria-label="Full-year trip starts at the selected station"></svg><div class="sparkline-caption"><span id="detail-year-label">Month (2025) · all bikes</span></div></div>
         <p class="offstation-note" id="offstation-note"></p>

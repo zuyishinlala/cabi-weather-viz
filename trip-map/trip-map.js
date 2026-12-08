@@ -167,6 +167,7 @@
     $('flow-totals').hidden=!net;
     $('share-caption').textContent=`e-bike share · all ${text.noun}`;
     $('ranking-title').textContent=net?'Largest station imbalances':`Most ${text.noun}`;
+    $('imbalance-filter').hidden=!net;
     $('ranking-unit').textContent=net?'NET TRIPS':`TRIP ${text.noun.toUpperCase()}`;
     $('detail-chart-title').textContent=`Monthly ${net?'net flow':'trip '+text.noun} (trips/month)`;
     $('map').setAttribute('aria-label',`Interactive map of sampled ${text.title.toLowerCase()} from the D.C. trip records`);
@@ -296,10 +297,10 @@
     const net=state.metric==='net';
     const missing = net ? state.startCounts.reduce((t,c,i)=>t+(!Number.isFinite(state.data.locations[i].lat)?getValue(c):0),0)+state.returnCounts.reduce((t,c,i)=>t+(!Number.isFinite(state.data.locations[i].lat)?getValue(c):0),0) : counts.reduce((t,c,i)=>t+(!Number.isFinite(state.data.locations[i].lat)?getValue(c):0),0);
     $('offstation-note').textContent = `${number(off)} off-station ${metricText[state.metric].noun}${state.view === 'heat' || net ? ' mapped' : ' in total'}.${missing ? ` ${fmt.format(missing)} recorded events have no usable location.` : ''}`;
-    const busiest = counts.map((c,i) => ({i,n:getValue(c)})).filter(d => state.data.locations[d.i].kind === 'station' && d.n !== 0).sort((a,b) => Math.abs(b.n)-Math.abs(a.n) || a.i-b.i).slice(0,5);
+    const busiest = counts.map((c,i) => ({i,n:getValue(c)})).filter(d => state.data.locations[d.i].kind === 'station' && d.n !== 0 && (!net || (d.n > 0 ? $('show-inflow').checked : $('show-outflow').checked))).sort((a,b) => Math.abs(b.n)-Math.abs(a.n) || a.i-b.i).slice(0,5);
     const list = $('station-list');
     list.replaceChildren();
-    if (!busiest.length) { const empty = document.createElement('p'); empty.className = 'empty-stations'; empty.textContent = net?'Station starts and returns balance in this period.':`No recorded station ${metricText[state.metric].noun} in this period.`; list.append(empty); }
+    if (!busiest.length) { const empty = document.createElement('p'); empty.className = 'empty-stations'; empty.textContent = net?(!$('show-inflow').checked?'No stations with net outflow in this period.':!$('show-outflow').checked?'No stations with net inflow in this period.':'Station starts and returns balance in this period.'):`No recorded station ${metricText[state.metric].noun} in this period.`; list.append(empty); }
     busiest.forEach((s, rank) => {
       const station = state.data.locations[s.i];
       const button = document.createElement('button');
@@ -515,6 +516,10 @@
     $('download').addEventListener('click',exportPeriod);
     const clearSelection = () => { if (state.selected === null && !map?._popup?.isOpen()) return; state.selected=null; map.closePopup(); renderStats(); drawSelectedRing(); };
     $('close-detail').addEventListener('click', clearSelection);
+    // Imbalance list: show net inflow (+), net outflow (−) or both; at least one stays checked.
+    for (const [id, other] of [['show-inflow','show-outflow'],['show-outflow','show-inflow']]) {
+      $(id).addEventListener('change', () => { if (!$(id).checked && !$(other).checked) $(other).checked = true; if (state.data) renderStats(); });
+    }
     // The station popup and "Selected location" panel close on any click outside them (or Esc),
     // not only via ×. Clicks on markers, the station list, the panel itself and the controls
     // (time, bike type, view) keep the selection so its history can be followed over time.
